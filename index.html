@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>집 근처 일자리 지도</title>
+<meta name="claude:search" content="집을 가운데에 두고 1km, 3km, 5km 원을 그린 큰 글씨 지도입니다. 경비 일자리와 학교 지킴이, 노인일자리 문의처를 번호로 표시하고, 아래에 같은 번호로 이름과 거리, 월급, 지원 상태를 크게 적었고, 번호를 누르면 아래 목록의 그곳으로 내려가 근무 시간과 휴게, 지원 방법, 전화 버튼이 펼쳐지고, 새로 올라온 공고는 노란색으로 표시합니다. 어르신이 휴대폰으로 보기 쉽게 만든 일자리 위치 안내판입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#111;--soft:#555;--line:#d9d9d9;--done:#1846c4;--todo:#c0202b;--shut:#8c8c8c;--ring:#2b2b2b;--field:#eef3ee}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:hidden;color-scheme:light}
+header{padding:20px 16px 8px;max-width:1000px;margin:0 auto}
+h1{font-size:clamp(30px,7vw,44px);line-height:1.1;margin:0 0 8px;font-weight:900}
+.sub{margin:0;color:var(--soft);font-size:19px}
+.key{display:flex;flex-wrap:wrap;gap:10px 18px;margin:14px 0 4px;font-weight:700;font-size:20px}
+.key span{display:flex;align-items:center;gap:8px}
+.key i{width:26px;height:26px;border-radius:50%;display:inline-block}
+.wrap{max-width:1000px;margin:0 auto;padding:0 8px}
+.mapbox{overflow:auto;border:3px solid var(--ink);border-radius:14px;background:var(--field)}
+#map{display:block;width:100%;height:auto}
+.zoom #map{width:1100px}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 8px;flex-wrap:wrap}
+button{font:700 20px "Noto Sans KR",sans-serif;padding:10px 18px;min-height:48px;border-radius:12px;border:3px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+button:focus-visible{outline:4px solid var(--done);outline-offset:2px}
+.hint{font-size:17px;color:var(--soft)}
+section{max-width:1000px;margin:0 auto;padding:18px 16px}
+h2{font-size:28px;margin:18px 0 10px;font-weight:900}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:start;padding:14px 0;border-bottom:2px solid var(--line)}
+.badge{width:52px;height:52px;border-radius:50%;color:#fff;font-weight:900;font-size:24px;display:grid;place-items:center}
+.nm{font-size:23px;font-weight:900;line-height:1.3}
+.facts{font-size:21px;font-weight:700}
+.note{font-size:19px;color:var(--soft)}
+.row{cursor:pointer;border-radius:12px;padding-inline:6px}.row:focus-visible,.row:hover{background:#f3f6fb;outline:none}
+.row.nw{background:#fff4b0;border:3px solid #111;margin:8px 0}
+.row.flash{animation:fl 1.6s ease 1}@keyframes fl{0%,60%{box-shadow:0 0 0 6px #ffd60a}100%{box-shadow:0 0 0 0 transparent}}
+@media(prefers-reduced-motion:reduce){.row.flash{animation:none;box-shadow:0 0 0 6px #ffd60a}}
+.newtag{display:inline-block;background:#ffd60a;color:#111;border:2px solid #111;font-size:17px;font-weight:900;padding:1px 10px;border-radius:999px;margin-left:6px;vertical-align:3px}
+.det{display:none;grid-column:1/-1}.row.open .det{display:block}
+.row.open .more{display:none}
+.more{font-size:19px;color:var(--done);font-weight:900;margin-top:4px}
+.det{padding:4px 0 6px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.tag{display:inline-block;color:#fff;font-weight:900;font-size:19px;padding:4px 12px;border-radius:999px}
+.kv{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px 12px;font-size:21px;margin:16px 0;line-height:1.45}
+.kv b{color:var(--soft);font-weight:700}
+.kv span{font-weight:700;overflow-wrap:anywhere}
+.call{display:block;margin:12px 0 0;padding:14px 16px;border-radius:14px;background:#111;color:#fff;text-decoration:none;font-size:22px;font-weight:900;line-height:1.3}
+.call small{display:block;font-size:18px;font-weight:700;opacity:.85}
+.go{display:block;margin:12px 0 0;padding:14px 16px;border-radius:14px;border:3px solid var(--done);color:var(--done);text-decoration:none;font-size:21px;font-weight:900;text-align:center}
+.foot{font-size:17px;color:var(--soft);border-top:2px solid var(--line);margin-top:16px;padding-top:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>집 근처 일자리 지도</h1>
+  <p class="sub">집에서 5km 안에 있는 곳만 지도에 넣고, 가까운 곳부터 1, 2, 3 번호를 매겼습니다. 경비 일은 밤에 6시간 이상 쉬는 곳만 넣었습니다. 거리는 집에서 잰 직선거리입니다.</p>
+  <p class="sub" style="color:#111;font-weight:700;margin-top:6px">지도의 번호를 누르면 아래 목록의 그곳으로 내려가 자세한 내용과 전화번호가 펼쳐집니다. 노란 테두리는 새로 올라온 공고입니다.</p>
+  <div class="key">
+    <span><i style="background:var(--todo)"></i>아직 지원 안 함</span>
+    <span><i style="background:var(--done)"></i>지원 완료</span>
+    <span><i style="background:var(--shut)"></i>마감</span>
+    <span><i style="background:#ffd60a;border:3px solid #111"></i>새 공고</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="mapbox" id="box"><svg id="map" role="img" aria-label="집 중심 반경 지도"></svg></div>
+  <div class="tools">
+    <button id="zb" type="button">지도 크게 보기</button>
+    <span class="hint">크게 보기를 누르면 손가락으로 지도를 옮겨 볼 수 있습니다.</span>
+  </div>
+</div>
+
+<section id="lists"></section>
+
+<section>
+  <p class="foot">2026년 12월 29일 기준입니다. 번호는 집에서 가까운 순서이고, 새 공고가 들어오면 번호가 다시 매겨집니다. 송이 님이 정리하신 목록 번호는 각 칸을 펼치면 볼 수 있습니다. 근무 시작일이 지난 곳과 공고가 올라온 지 2주가 넘은 곳은 지원했든 안 했든 목록에서 아예 뺍니다. 시작일이나 공고일을 아직 모르는 곳은 남겨 둡니다. 공고가 1주일 넘은 곳과 5km 밖인 곳은 지도에서 빼고 아래 목록에만 적었습니다. 위치를 확인하지 못한 곳은 보내 주신 목록의 거리를 그대로 썼습니다.</p>
+</section>
+
+
+<script>
+{
+const C={todo:'#c0202b',done:'#1846c4',shut:'#8c8c8c'};
+// x,y: 집에서 동쪽·북쪽으로 몇 km (null이면 위치 미확인)
+const FH='https://freehire.me/jobs/';
+const P=[
+ {o:'3',name:'도현마을 현대아이파크',km:3.72,x:2.64,y:2.62,s:'done',pay:'월 213만 원',note:'격일 · 밤 휴게 6시간',
+  w:'아침 6시 ~ 다음 날 아침 6시, 격일',r:'밤 6시간 · 낮 5시간',dl:'채용될 때까지',how:'전화 통화 완료, 이메일 지원 완료 (12월 29일)',ct:[['최인호 이사님','010-5077-2215']],em:'ksc3139@hanmail.net'},
+ {o:'4',name:'새릉골 풍림아파트',km:3.97,x:2.85,y:2.75,s:'todo',pay:'월 247만 원',note:'채용될 때까지 · 밤 휴게 6시간',
+  w:'아침 6시 교대, 격일',r:'밤 6시간 · 낮 4시간',dl:'채용될 때까지',how:'이력서 맨 위에 "새릉골 풍림아파트 경비원 지원"이라고 꼭 적기. 팩스 031-450-3365',ct:[['담당자','010-9021-5209']]},
+ {o:'5',name:'민속마을 현대모닝사이드',km:3.78,x:3.62,y:-1.08,s:'todo',pay:'월 235만 4천 원',note:'채용될 때까지 · 경비교육 수료증 필요',
+  w:'아침 6시 ~ 다음 날 아침 6시, 격일',r:'밤 6시간 · 낮 4시간',dl:'채용될 때까지',how:'경력자, 경비 신임교육 이수증 필수. 관리실에 찾아가지 말고 전화로',ct:[['백현희 담당자님','031-5189-4298']]},
+ {o:'6',start:'2027-01-01',name:'플랫폼시티 더퍼스트',km:3.55,x:null,s:'todo',pay:'월 261만 5천 원',note:'1월 1일부터 근무 · 서둘러야 함',
+  w:'격일',r:'밤 6시간 30분 · 낮 2시간 30분',dl:'채용될 때까지 (1월 1일부터 근무)',how:'경비 교육 이수증 필수',ct:[['노숙경 담당자님','031-5191-7177']]},
+ {o:'7',name:'광교푸르지오시티 (오피스텔)',km:3.35,x:-2.08,y:2.62,s:'done',pay:'월 195만 원',note:'3교대 · 밤 휴게 7시간',
+  w:'주·당·비 3교대',r:'밤 7시간 · 낮 3시간',dl:'채용될 때까지',how:'이메일 지원 완료 (12월 29일)',ct:[['관리사무소','031-213-6077']],em:'sungji0762@naver.com'},
+ {o:'8',name:'광교 메트로큐브 (오피스텔)',km:4.05,x:-2.61,y:3.09,s:'done',pay:'월 210만 원',note:'1월 1일 마감 · 밤 휴게 7시간',
+  w:'아침 7시 ~ 다음 날 아침 7시, 격일',r:'밤 7시간 · 낮 4시간 40분',dl:'1월 1일 밤 12시까지',how:'이메일 지원 완료 (12월 29일)',ct:[['담당자','010-3029-4320']],em:'ksg@miraitms.co.kr'},
+ {o:'9',name:'기흥파크뷰아파트',km:4.53,x:3.47,y:2.90,s:'done',pay:'월 260~271만 원',note:'1월 2일 마감 · 밤 휴게 6시간',
+  w:'아침 6시 ~ 다음 날 아침 6시, 격일',r:'밤 6시간 · 낮 3시간',dl:'1월 2일 밤 12시까지',how:'이메일 지원 완료 (12월 29일). 문자로도 지원 가능',ct:[['담당자','010-8989-5439']],em:'oldhojae@hanmail.net'},
+ {o:'10',name:'동수원자이 2차',km:3.34,x:-2.35,y:-2.36,s:'done',pay:'월 235만 9천 원',note:'밤 휴게 7시간',
+  w:'아침 6시 ~ 다음 날 아침 6시, 격일',r:'밤 7시간 · 낮 3시간',dl:'채용될 때까지',how:'이메일 지원 완료 (12월 29일)',ct:[['이승훈 관리이사님','070-4481-0060']],em:'recruit@elims.co.kr'},
+ {o:'11',name:'용인신갈 푸르지오',km:4.02,x:null,d:'12월 18일',pd:'2026-12-18',s:'todo',pay:'월 220~227만 원',note:'12월 31일 밤 12시 마감 · 고용24로만 지원',
+  w:'아침 6시 ~ 다음 날 아침 6시, 격일',r:'밤 7시간 · 낮 3시간',dl:'12월 31일 밤 12시까지',how:'고용24 입사지원으로만 가능 (이메일 없음). 인증번호 K120422612180003',ct:[['김진식 책임매니저님','02-2166-1538']]},
+ {o:'12',name:'신영통현대 4단지',km:3.55,d:'12월 28일',pd:'2026-12-28',nw:1,x:-1.59,y:-3.16,s:'todo',pay:'월 240만 원',note:'1월 11일 오전 9시 마감 · 밤 휴게 6시간 반',
+  w:'새벽 5시 30분 교대, 격일',r:'밤 6시간 30분 · 낮 3시간 30분',dl:'1월 11일 오전 9시까지',how:'전화 통화 후 단지 방문. 인증번호 K180012612280057',ct:[['윤학열 반장님','010-2899-9162']],url:FH+'gyeongbidaeweon-guin-sinyeongtonghyeondae4danji-apateu-gyeongbidaeweon-mojibhabnida-jusighoesa-aemaemai-d2iq47xe'},
+ {o:'13',name:'상현마을 현대성우 1차',km:4.76,x:0.44,y:4.72,s:'todo',pay:'월 251만 원',note:'채용될 때까지 · 문자로만 지원',
+  w:'아침 7시 ~ 다음 날 아침 7시, 격일',r:'밤 6시간 · 낮 3시간',dl:'채용될 때까지',how:'문자로만 지원 (전화는 받지 않음). 아파트 이름을 적어 문자. 팩스 031-889-9947',ct:[['이성훈 본부장님 (문자만)','010-4101-9000']],sms:1},
+ {o:'14',name:'만현마을 5단지 현대아이파크',km:4.76,x:0.63,y:5.16,s:'todo',pay:'월 239만 원',note:'채용될 때까지 · 전화 후 방문',
+  w:'아침 6시 ~ 다음 날 아침 6시, 격일',r:'밤 6시간 30분 · 낮 3시간',dl:'채용될 때까지',how:'전화 통화 후 방문. 팩스 031-972-0975',ct:[['담당자','010-6346-6841']]},
+ {o:'15',name:'인계베스트빌 (건물)',km:4.85,x:-4.76,y:0.95,s:'done',pay:'월 201만 원',note:'1월 12일 마감 · 밤 휴게 8시간',
+  w:'아침 8시 ~ 다음 날 아침 8시, 격일',r:'밤 8시간 · 낮 4시간',dl:'1월 12일 오전 9시까지',how:'이메일 지원 완료 (12월 29일)',ct:[['담당 사무실','031-224-8168']],em:'chunhabm@naver.com'},
+ {o:'16',name:'용인 대우아파트',km:5.48,x:5.48,y:0.09,s:'done',pay:'월 239만 원',note:'밤 휴게 6시간',
+  w:'아침 6시 ~ 다음 날 아침 6시, 격일',r:'밤 6시간 · 낮 4시간',dl:'채용될 때까지',how:'이메일 지원 완료 (12월 29일)',ct:[['최인호 이사님','010-5077-2215']],em:'ksc3139@hanmail.net'},
+ {o:'17',name:'HPSP (빌딩)',km:5.30,x:null,s:'done',pay:'월 235만 원',note:'1월 7일 마감',
+  w:'아침 7시 ~ 다음 날 아침 7시, 격일',r:'밤 6시간 · 낮 5시간',dl:'1월 7일 오전 8시까지',how:'이메일 지원 완료 (12월 29일)',ct:[['담당 사무실','031-224-8168']],em:'chunhabm@naver.com'},
+ {o:'18',name:'교동마을 정광아파트',km:6.02,x:4.02,y:4.45,s:'todo',pay:'월 252만 원',note:'5km 밖 · 문자로 지원',
+  w:'아침 6시 ~ 다음 날 아침 6시, 격일',r:'밤 6시간 · 낮 3시간 30분',dl:'채용될 때까지',how:'문자로 이력서와 교육이수증 사진 보내기. 팩스 031-262-4259',ct:[['김기성 이사님','010-8355-3091']],sms:1},
+ {o:'19',name:'죽전역 월드메르디앙',km:7.75,x:2.94,y:7.13,s:'done',pay:'월 244만 원',note:'5km 밖',
+  w:'아침 6시 ~ 다음 날 아침 6시, 격일',r:'밤 7시간 · 낮 3시간 30분',dl:'채용될 때까지',how:'이메일 지원 완료 (12월 29일)',ct:[['권이현 주임님','02-586-5045']],em:'kyhsecu@koreaas.com'},
+ {o:'20',name:'동탄2 LH4단지',km:7.56,x:null,d:'12월 22일',pd:'2026-12-22',s:'todo',pay:'월 260만 원',note:'5km 밖 · 고용24로만 지원',
+  w:'아침 6시 ~ 다음 날 아침 6시, 격일',r:'밤 6시간 · 낮 4시간',dl:'채용될 때까지',how:'고용24 입사지원으로만 가능. 인증번호 KJK6002612220021. 장애인 우선채용이지만 함께 뽑아서 누구나 지원 가능',ct:[['화성시청 이수인 담당자님','031-5189-4569']]},
+ {o:'',name:'영통아크로파크 오피스텔',km:1.07,d:'12월 18일',pd:'2026-12-18',x:-0.90,y:0.58,s:'todo',pay:'월 208만 7천 원',note:'새로 찾은 경비',
+  w:'아침 7시 ~ 다음 날 아침 7시, 격일 (주 4일)',r:'공고에 "주5/야6.5"로 적혀 있음 (밤 6시간 30분으로 보임)',dl:'공고에 없음',how:'담당자와 전화 후 면접. 전화번호는 공고에서 확인',url:FH+'suweonsi-yeongtonggu-akeuropakeu-gyeongbidaeweon-guin-jusighoesa-taeyeonge-c-nz7aaob3'},
+ {o:'',name:'광교고등학교 야간 경비',km:4.13,d:'12월 9일',pd:'2026-12-09',x:-2.78,y:3.05,s:'todo',pay:'시급 10,700원',note:'새로 찾은 경비 · 저녁 5시~아침 8시, 밤에 8시간 취침',
+  w:'저녁 5시 ~ 다음 날 아침 8시 (실제 근무 4시간 30분)',r:'취침 밤 10시 ~ 새벽 6시 20분, 저녁·아침 식사 시간 따로',dl:'공고에 없음',how:'고용24로 접수',url:FH+'suweonsi-yeongtonggu-gwanggyogodeunghaggyo-yagan-gyeongbiweon-mojib-jusighoesa-biaenbijab-ccq2c5li'},
+ {o:'',name:'새빛초 학교 안전지킴이',km:4.13,d:'12월 23일',pd:'2026-12-23',x:-0.62,y:4.06,s:'todo',pay:'활동비 (금액 미확인)',note:'낮 일 · 12월 30일 마감',
+  w:'학교 등하교 시간 안전지킴이 (자원봉사 형식)',r:'',dl:'12월 30일까지',how:'경기도교육청 구인구직 누리집 "자원봉사자" 칸에서 새빛초 공고를 열어 확인. 나이 제한과 활동비는 아직 확인 못 함',url:'https://www.goe.go.kr/recruit/ad/func/pb/hnfpPbancList.do?mi=10502',ul:'경기도교육청 구인구직 열기'},
+ {o:'',name:'수원시니어클럽',km:1.28,nod:1,x:-0.20,y:-1.26,s:'todo',pay:'노인일자리 월 30~77만 원',note:'문의처 · 추가 모집 물어보기',
+  w:'노인일자리 (낮에 하루 3시간 정도)',r:'',dl:'2027년 정기 모집은 12월 24일에 끝남, 추가 모집 문의',how:'영통동에 있는 곳. 직접 찾아가거나 전화로 추가 모집이 있는지 물어보기. 경비로 다시 취업하면 노인일자리에는 뽑히지 않음'}
+];
+// 근무 시작일(start)이 지난 곳은 지원 여부와 상관없이 목록에서 아예 뺀다 (한국 날짜 기준). 시작일을 모르면 남긴다
+const TODAY=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+// 공고일(pd)이 2주 넘으면 '채용될 때까지'여도 뺀다. 1주일 넘으면 지도에서만 뺀다(old)
+const ago=n=>new Date(Date.now()+9*3600e3-n*864e5).toISOString().slice(0,10);
+const D14=ago(14), D7=ago(7);
+for(let i=P.length-1;i>=0;i--) if(P[i].s==='shut'||(P[i].start&&P[i].start<TODAY)||(P[i].pd&&P[i].pd<D14)) P.splice(i,1);
+P.forEach(p=>{p.old=!!(p.pd&&p.pd<D7)});
+const D=p=>p.x!=null?Math.hypot(p.x,p.y):p.km;
+P.forEach(p=>{p.dist=D(p);if(p.x!=null)p.km=Math.round(p.dist*100)/100;p.n=''});
+const in5=p=>p.dist!=null&&p.dist<=5;
+const live=p=>in5(p)&&!p.old&&p.s!=='shut';
+const by=(a,b)=>(a.dist==null?99:a.dist)-(b.dist==null?99:b.dist);
+P.filter(live).sort(by).forEach((p,i)=>{p.n=String(i+1)});
+const L=[{t:'영통역',x:-0.74,y:-1.16},{t:'광교박물관',x:-2.51,y:3.80}];
+const R=5.7, svg=document.getElementById('map'), box=document.getElementById('box');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function draw(){
+  const W=svg.clientWidth||600, S=1000, k=S/W;          // 화면 1px = k 단위
+  const u=S/(2*R), cx=S/2, cy=S/2;
+  const px=x=>cx+x*u, py=y=>cy-y*u;
+  const mr=19*k, fs=18*k;
+  let g='';
+  g+=`<rect width="${S}" height="${S}" fill="#eef3ee"/>`;
+  [5,3,1].forEach((r,i)=>{
+    g+=`<circle cx="${cx}" cy="${cy}" r="${r*u}" fill="${r===5?'#fbfdfb':'none'}" stroke="#2b2b2b" stroke-width="${(r===5?3:2)*k}" stroke-dasharray="${r===5?'':8*k+' '+6*k}"/>`;
+    g+=`<text x="${cx+r*u*0.707+6*k}" y="${cy-r*u*0.707-6*k}" text-anchor="start" font-size="${16*k}" font-weight="900" fill="#111" paint-order="stroke" stroke="#fff" stroke-width="${5*k}">${r}km</text>`;
+  });
+  g+=`<text x="${cx}" y="${22*k}" text-anchor="middle" font-size="${16*k}" font-weight="700" fill="#333">↑ 북쪽 (상현·죽전)</text>`;
+  g+=`<text x="${S-8*k}" y="${cy+5*k}" text-anchor="end" font-size="${16*k}" font-weight="700" fill="#333">기흥 →</text>`;
+  g+=`<text x="${8*k}" y="${cy+5*k}" font-size="${16*k}" font-weight="700" fill="#333">← 수원 시내</text>`;
+  g+=`<text x="${cx}" y="${S-10*k}" text-anchor="middle" font-size="${16*k}" font-weight="700" fill="#333">↓ 남쪽 (신영통)</text>`;
+  L.forEach(l=>{g+=`<text x="${px(l.x)}" y="${py(l.y)}" text-anchor="middle" font-size="${14*k}" fill="#555" font-weight="700">${l.t}</text>`});
+
+  const M=P.filter(p=>p.x!=null&&live(p)).map(p=>{
+    let x=px(p.x), y=py(p.y), out=false, lim=S-mr-4*k;
+    if(x<mr||x>lim||y<mr||y>lim){out=true;x=Math.min(Math.max(x,mr+4*k),lim);y=Math.min(Math.max(y,mr+30*k),lim)}
+    return {p,x0:x,y0:y,x,y,out};
+  });
+  for(let it=0;it<80;it++){                    // 겹치는 동그라미 살짝 밀어내기
+    for(let i=0;i<M.length;i++)for(let j=i+1;j<M.length;j++){
+      const a=M[i],b=M[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||0.01,need=mr*2.15;
+      if(d<need){const m=(need-d)/2,ux=dx/d,uy=dy/d;a.x-=ux*m;a.y-=uy*m;b.x+=ux*m;b.y+=uy*m}
+    }
+  }
+  M.forEach(m=>{
+    if(Math.hypot(m.x-m.x0,m.y-m.y0)>mr*0.6) g+=`<line x1="${m.x0}" y1="${m.y0}" x2="${m.x}" y2="${m.y}" stroke="#111" stroke-width="${2*k}"/><circle cx="${m.x0}" cy="${m.y0}" r="${3.5*k}" fill="#111"/>`;
+  });
+  M.forEach(m=>{
+    const c=C[m.p.s], lab=m.p.n||'·';
+    g+=`<g data-i="${P.indexOf(m.p)}" style="cursor:pointer"><circle cx="${m.x}" cy="${m.y}" r="${mr*1.6}" fill="transparent"/>`;
+    if(m.p.nw) g+=`<circle cx="${m.x}" cy="${m.y}" r="${mr*1.55}" fill="#ffd60a" stroke="#111" stroke-width="${3*k}"/><text x="${m.x}" y="${m.y-mr*1.55-5*k}" text-anchor="middle" font-size="${15*k}" font-weight="900" fill="#111" paint-order="stroke" stroke="#ffd60a" stroke-width="${6*k}">새 공고</text>`;
+    g+=`<circle cx="${m.x}" cy="${m.y}" r="${mr}" fill="${c}" stroke="#fff" stroke-width="${3*k}"/>`;
+    g+=`<text x="${m.x}" y="${m.y+fs*0.36}" text-anchor="middle" font-size="${lab.length>1?fs*0.85:fs}" font-weight="900" fill="#fff">${esc(lab)}</text>`;
+    if(m.out) g+=`<text x="${m.x}" y="${m.y-mr-5*k}" text-anchor="middle" font-size="${13*k}" font-weight="700" fill="#111">↑ ${m.p.km}km</text>`;
+    g+='</g>';
+  });
+  // 집
+  const hr=24*k;
+  g+=`<circle cx="${cx}" cy="${cy}" r="${hr}" fill="#111" stroke="#fff" stroke-width="${4*k}"/>`;
+  g+=`<text x="${cx}" y="${cy+7*k}" text-anchor="middle" font-size="${20*k}" font-weight="900" fill="#fff">집</text>`;
+  svg.setAttribute('viewBox',`0 0 ${S} ${S}`);
+  svg.innerHTML=g;
+}
+
+const SL={todo:'아직 지원 안 함',done:'지원 완료',shut:'마감'};
+function det(p){
+  const kv=(a,b)=>b?`<b>${a}</b><span>${esc(b)}</span>`:'';
+  const tel=t=>t.replace(/[^0-9]/g,'');
+  let h=`<div class="kv">${kv('정리 목록',/^\d+$/.test(p.o||'')?p.o+'번':'')}${kv('월급',p.pay)}${kv('근무',p.w)}${kv('휴게',p.r)}${kv('마감',p.dl||(p.s==='shut'?'마감됨':''))}${kv('근무 시작',p.start?(+p.start.slice(5,7))+'월 '+(+p.start.slice(8))+'일':'')}${kv('지원 방법',p.how)}${kv('이메일',p.em)}</div>`;
+  (p.ct||[]).forEach(([who,num])=>{
+    h+= p.sms
+      ? `<a class="call" href="sms:${tel(num)}">문자 보내기: ${esc(num)}<small>${esc(who)}</small></a>`
+      : `<a class="call" href="tel:${tel(num)}">전화 걸기: ${esc(num)}<small>${esc(who)}</small></a>`;
+  });
+  if(p.url) h+=`<a class="go" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.ul||'원래 공고 보기')} ›</a>`;
+  if(p.s==='shut') h+=`<p class="note">이미 마감된 곳이라 지원하지 않아도 됩니다.</p>`;
+  if(p.ct&&p.ct.length) h+=`<p class="note">전화가 바로 안 걸리면 위 번호를 보고 직접 눌러 주세요.</p>`;
+  return h;
+}
+function rowsOf(list){
+  return list.map(p=>`<div class="row${p.nw?' nw':''}" role="button" tabindex="0" aria-expanded="false" id="r${P.indexOf(p)}" data-i="${P.indexOf(p)}"><div class="badge" style="background:${C[p.s]}">${esc(p.n||'·')}</div><div>
+   <div class="nm">${esc(p.name)}${p.nw?'<span class="newtag">새 공고</span>':''}</div>
+   <div class="facts">${p.km!=null?esc(p.km)+'km':'거리 미확인'}${p.pay?' · '+esc(p.pay):''}</div>
+   <div class="note">${p.d?esc(p.d)+' 공고 · ':(p.s==='shut'||p.nod?'':'등록일 확인 필요 · ')}${esc(p.note)}${live(p)&&p.x==null?' · 지도에 위치 없음 (보내 주신 목록 거리)':''}</div>
+   <div class="more">${p.s==='shut'?'':'눌러서 자세히 보기 ›'}</div></div><div class="det">${det(p)}</div></div>`).join('');
+}
+const sec=(t,l)=>l.length?`<h2>${t}</h2>${rowsOf(l)}`:'';
+document.getElementById('lists').innerHTML=
+  sec('새로 올라온 공고',P.filter(p=>live(p)&&p.nw).sort(by))+
+  sec('아직 지원 안 한 곳',P.filter(p=>live(p)&&p.s==='todo'&&!p.nw).sort(by))+
+  sec('지원 완료',P.filter(p=>live(p)&&p.s==='done'&&!p.nw).sort(by))+
+  sec('공고 1주일 지나 지도에서 뺀 곳',P.filter(p=>in5(p)&&p.old&&p.s!=='shut').sort(by))+
+  sec('5km 밖이라 지도에서 뺀 곳 (참고)',P.filter(p=>!in5(p)&&p.dist!=null&&p.s!=='shut').sort(by));
+
+function toggle(r,force){
+  const on=force===undefined?!r.classList.contains('open'):force;
+  r.classList.toggle('open',on); r.setAttribute('aria-expanded',on);
+}
+function goTo(i){
+  const r=document.getElementById('r'+i); if(!r) return;
+  toggle(r,true);
+  r.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+  r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash');
+  r.focus({preventScroll:true});
+}
+svg.addEventListener('click',e=>{const g=e.target.closest('[data-i]');if(g)goTo(+g.dataset.i)});
+const lists=document.getElementById('lists');
+lists.addEventListener('click',e=>{if(e.target.closest('a'))return;const r=e.target.closest('.row');if(r)toggle(r)});
+lists.addEventListener('keydown',e=>{const r=e.target.closest('.row');if(r&&e.target===r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle(r)}});
+
+const zb=document.getElementById('zb');
+zb.addEventListener('click',()=>{box.classList.toggle('zoom');zb.textContent=box.classList.contains('zoom')?'지도 원래 크기로':'지도 크게 보기';draw()});
+const ro=new ResizeObserver(draw);ro.observe(svg);
+draw();
+}
+</script>
+</body>
+</html>

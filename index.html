@@ -143,7 +143,7 @@ const P=[
   w:'아침 7시 ~ 다음 날 아침 7시, 격일 (주 4일)',r:'공고에 "주5/야6.5"로 적혀 있음 (밤 6시간 30분으로 보임)',dl:'공고에 없음',how:'담당자와 전화 후 면접. 전화번호는 공고에서 확인',url:FH+'suweonsi-yeongtonggu-akeuropakeu-gyeongbidaeweon-guin-jusighoesa-taeyeonge-c-nz7aaob3'},
  {o:'',add:'2026-12-29',name:'광교고등학교 야간 경비',t:'학교',km:4.13,d:'12월 9일',pd:'2026-12-09',x:-2.78,y:3.05,s:'todo',pay:'시급 10,700원',note:'새로 찾은 경비 · 저녁 5시~아침 8시, 밤에 8시간 취침',
   w:'저녁 5시 ~ 다음 날 아침 8시 (실제 근무 4시간 30분)',r:'취침 밤 10시 ~ 새벽 6시 20분, 저녁·아침 식사 시간 따로',dl:'공고에 없음',how:'고용24로 접수',url:FH+'suweonsi-yeongtonggu-gwanggyogodeunghaggyo-yagan-gyeongbiweon-mojib-jusighoesa-biaenbijab-ccq2c5li'},
- {o:'',add:'2026-12-29',name:'새빛초 학교 안전지킴이',t:'학교',km:4.13,d:'12월 23일',pd:'2026-12-23',x:-0.62,y:4.06,s:'todo',pay:'활동비 (금액 미확인)',note:'낮 일 · 12월 30일 마감',
+ {o:'',add:'2026-12-29',name:'새빛초 학교 안전지킴이',t:'학교',km:4.13,d:'12월 23일',pd:'2026-12-23',x:-0.62,y:4.06,s:'todo',pay:'하루 약 42,000원으로 보임 (다른 수원 학교 기준, 새빛초 공고에서 확인)',note:'낮 일 · 12월 30일 마감',
   w:'학교 등하교 시간 안전지킴이 (자원봉사 형식)',r:'',dl:'12월 30일까지',how:'경기도교육청 구인구직 누리집 "자원봉사자" 칸에서 새빛초 공고를 열어 확인. 활동비는 공고에서 확인',url:'https://www.goe.go.kr/recruit/ad/func/pb/hnfpPbancList.do?mi=10502',ul:'경기도교육청 구인구직 열기'},
  {o:'',add:'2026-12-29',name:'수원시니어클럽',t:'기관',km:8.07,nod:1,x:null,s:'todo',pay:'노인일자리 월 30~77만 원',note:'문의처 · 팔달구 화서동 · 민간 취업 알선 문의',
   w:'노인일자리 (낮에 하루 3시간 정도)',r:'',dl:'2027년 정기 모집은 끝남, 결원·추가 모집 문의',how:'팔달구 화서동에 있는 곳. 취업센터의 민간 취업 알선과 결원 모집을 전화로 문의. 경비로 다시 취업해 직장 건강보험에 들면 노인일자리에는 뽑히지 않음',ct:[['수원시니어클럽','031-202-1435']]}
@@ -157,7 +157,8 @@ const X=[
 // 경력 살린 일. st: open 모집 중 / soon 곧 모집 / next 다음 모집 기다림 / ask 수시·문의
 const K=[
  {name:'학교 안전지킴이 (배움터지킴이)',add:'2026-12-29',st:'open',tag:'군 장교 경험',
-  what:'초·중·고 등하교 시간과 쉬는 시간에 학교 안팎을 돌며 학생 안전을 살핌',who:'학교마다 다름 (공고에서 확인)',pay:'활동비 (학교마다 다름)',
+  what:'초·중·고 등하교 시간과 쉬는 시간에 학교 안팎을 돌며 학생 안전을 살핌. 외부인 출입 관리, 교문 지도, 순찰',who:'학교마다 다름 (공고에서 확인)',pay:'한 텀(약 3시간)에 21,000원, 오전 2텀이면 하루 42,000원 (2027년 수원 학교 공고 기준)',
+  hrs:'학기 중 아침 8시 ~ 오후 1시 40분쯤, 방학 중에는 오전만 (학교마다 다름)',
   when:'2027학년도 모집이 학교별로 1~2월에 올라옴. 지금은 새빛초(12월 30일 마감)',how:'경기도교육청 구인구직 누리집 "자원봉사자" 칸에서 집 근처 학교 공고 확인',
   url:'https://www.goe.go.kr/recruit/ad/func/pb/hnfpPbancList.do?mi=10502',ul:'경기도교육청 구인구직 열기'},
  {name:'아동안전지킴이 (경찰서)',add:'2026-12-29',st:'soon',tag:'군 장교 경험',
@@ -315,7 +316,7 @@ function kRows(){
    <div class="added">${q.add?md(q.add)+' 올림':''}</div>
    <div class="note">${esc(q.what)}</div>
    <div class="more">눌러서 자세히 보기 ›</div></div>
-   <div class="det"><div class="kv">${kv('하는 일',q.what)}${kv('조건',q.who)}${kv('보수',q.pay)}${kv('모집 시기',q.when)}${kv('신청 방법',q.how)}</div>${q.url?`<a class="go" href="${esc(q.url)}" target="_blank" rel="noopener">${esc(q.ul||'안내 보기')} ›</a>`:''}</div></div>`}).join('');
+   <div class="det"><div class="kv">${kv('하는 일',q.what)}${kv('조건',q.who)}${kv('보수',q.pay)}${kv('근무 시간',q.hrs)}${kv('모집 시기',q.when)}${kv('신청 방법',q.how)}</div>${q.url?`<a class="go" href="${esc(q.url)}" target="_blank" rel="noopener">${esc(q.ul||'안내 보기')} ›</a>`:''}</div></div>`}).join('');
 }
 function logHtml(){
   const from=ago(29), days={};

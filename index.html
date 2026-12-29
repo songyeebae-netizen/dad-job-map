@@ -144,38 +144,59 @@ const in5=p=>p.dist!=null&&p.dist<=5;
 const live=p=>in5(p)&&!p.old&&p.s!=='shut';
 const by=(a,b)=>(a.dist==null?99:a.dist)-(b.dist==null?99:b.dist);
 P.filter(live).sort(by).forEach((p,i)=>{p.n=String(i+1)});
-const L=[{t:'영통역',x:-0.74,y:-1.16},{t:'광교박물관',x:-2.51,y:3.80}];
-const R=5.7, svg=document.getElementById('map'), box=document.getElementById('box');
+const R=6.2, svg=document.getElementById('map'), box=document.getElementById('box');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function draw(){
   const W=svg.clientWidth||600, S=1000, k=S/W;          // 화면 1px = k 단위
   const u=S/(2*R), cx=S/2, cy=S/2;
   const px=x=>cx+x*u, py=y=>cy-y*u;
-  const mr=19*k, fs=18*k;
+  const mr=19*k, fs=18*k, lf=16*k;
+  const rad=p=>p.nw?mr*2.05:mr;                          // 새 공고는 노란 테두리와 글자까지
   let g='';
   g+=`<rect width="${S}" height="${S}" fill="#eef3ee"/>`;
-  [5,3,1].forEach((r,i)=>{
+  [5,3,1].forEach(r=>{
     g+=`<circle cx="${cx}" cy="${cy}" r="${r*u}" fill="${r===5?'#fbfdfb':'none'}" stroke="#2b2b2b" stroke-width="${(r===5?3:2)*k}" stroke-dasharray="${r===5?'':8*k+' '+6*k}"/>`;
-    g+=`<text x="${cx+r*u*0.707+6*k}" y="${cy-r*u*0.707-6*k}" text-anchor="start" font-size="${16*k}" font-weight="900" fill="#111" paint-order="stroke" stroke="#fff" stroke-width="${5*k}">${r}km</text>`;
   });
-  g+=`<text x="${cx}" y="${22*k}" text-anchor="middle" font-size="${16*k}" font-weight="700" fill="#333">↑ 북쪽 (상현·죽전)</text>`;
-  g+=`<text x="${S-8*k}" y="${cy+5*k}" text-anchor="end" font-size="${16*k}" font-weight="700" fill="#333">기흥 →</text>`;
-  g+=`<text x="${8*k}" y="${cy+5*k}" font-size="${16*k}" font-weight="700" fill="#333">← 수원 시내</text>`;
-  g+=`<text x="${cx}" y="${S-10*k}" text-anchor="middle" font-size="${16*k}" font-weight="700" fill="#333">↓ 남쪽 (신영통)</text>`;
-  L.forEach(l=>{g+=`<text x="${px(l.x)}" y="${py(l.y)}" text-anchor="middle" font-size="${14*k}" fill="#555" font-weight="700">${l.t}</text>`});
 
-  const M=P.filter(p=>p.x!=null&&live(p)).map(p=>{
-    let x=px(p.x), y=py(p.y), out=false, lim=S-mr-4*k;
-    if(x<mr||x>lim||y<mr||y>lim){out=true;x=Math.min(Math.max(x,mr+4*k),lim);y=Math.min(Math.max(y,mr+30*k),lim)}
-    return {p,x0:x,y0:y,x,y,out};
-  });
-  for(let it=0;it<80;it++){                    // 겹치는 동그라미 살짝 밀어내기
-    for(let i=0;i<M.length;i++)for(let j=i+1;j<M.length;j++){
-      const a=M[i],b=M[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||0.01,need=mr*2.15;
-      if(d<need){const m=(need-d)/2,ux=dx/d,uy=dy/d;a.x-=ux*m;a.y-=uy*m;b.x+=ux*m;b.y+=uy*m}
+  // 동그라미 자리 잡기: 서로 겹치면 밀어내고, 지도 밖으로 나가지 않게
+  const M=P.filter(p=>p.x!=null&&live(p)).map(p=>({p,x0:px(p.x),y0:py(p.y),x:px(p.x),y:py(p.y),r:rad(p)}));
+  const hr=24*k;
+  for(let it=0;it<120;it++){
+    for(let i=0;i<M.length;i++){
+      const a=M[i];
+      for(let j=i+1;j<M.length;j++){
+        const b=M[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||0.01,need=a.r+b.r+6*k;
+        if(d<need){const m=(need-d)/2,ux=dx/d,uy=dy/d;a.x-=ux*m;a.y-=uy*m;b.x+=ux*m;b.y+=uy*m}
+      }
+      const dh=Math.hypot(a.x-cx,a.y-cy)||0.01,nh=a.r+hr+6*k;   // 집 표시와도 겹치지 않게
+      if(dh<nh){a.x=cx+(a.x-cx)/dh*nh;a.y=cy+(a.y-cy)/dh*nh}
+      a.x=Math.min(Math.max(a.x,a.r+4*k),S-a.r-4*k); a.y=Math.min(Math.max(a.y,a.r+4*k),S-a.r-4*k);
     }
   }
+
+  // 글자 자리 잡기: 동그라미·집·다른 글자와 겹치지 않는 후보를 고른다
+  const box=[];
+  M.forEach(m=>box.push([m.x-m.r-3*k,m.y-m.r-(m.p.nw?0:3*k),m.x+m.r+3*k,m.y+m.r+3*k]));
+  box.push([cx-hr-4*k,cy-hr-4*k,cx+hr+4*k,cy+hr+4*k]);
+  const tw=(t,f)=>[...t].reduce((s,c)=>s+(/[가-힣]/.test(c)?1:c===' '?0.35:0.62)*f,0);
+  const hit=b=>{let a=0;if(b[0]<0||b[1]<0||b[2]>S||b[3]>S)a+=1e9;
+    box.forEach(o=>{const w=Math.min(b[2],o[2])-Math.max(b[0],o[0]),h=Math.min(b[3],o[3])-Math.max(b[1],o[1]);if(w>0&&h>0)a+=w*h});return a};
+  const labels=[];
+  function put(t,f,cands,weight){
+    const w=tw(t,f)+6*k,h=f*1.15;let best=null,bs=Infinity;
+    cands.forEach(([x,y])=>{const b=[x-w/2,y-h/2,x+w/2,y+h/2],s=hit(b);if(s<bs){bs=s;best=b}});
+    box.push(best); labels.push({t,f,x:(best[0]+best[2])/2,y:best[3]-h*0.22,weight});
+  }
+  // 반경 글자: 원 위에서 비어 있는 방향
+  const ang=[-45,-135,45,135,-20,-160,20,160,-70,-110,70,110,0,180];
+  [5,3,1].forEach(r=>put(r+'km',fs,[0,14*k,-14*k,28*k].flatMap(d=>ang.map(a=>{const t=a*Math.PI/180,q=r*u+d;return[cx+q*Math.cos(t),cy-q*Math.sin(t)]})),900));
+  // 방향 글자: 가장자리에서 비어 있는 자리
+  const off=[0,1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8,-8].map(i=>i*27*k);
+  const sides=[['↑ 북쪽 (상현·죽전)','t'],['↓ 남쪽 (신영통)','b'],['기흥 →','r'],['← 수원 시내','l']];
+  sides.forEach(([t,s])=>{const w=tw(t,lf)+6*k,h=lf*1.15;
+    put(t,lf,off.map(o=>s==='t'?[cx+o,6*k+h/2]:s==='b'?[cx+o,S-6*k-h/2]:s==='r'?[S-6*k-w/2,cy+o]:[6*k+w/2,cy+o]),700)});
+
   M.forEach(m=>{
     if(Math.hypot(m.x-m.x0,m.y-m.y0)>mr*0.6) g+=`<line x1="${m.x0}" y1="${m.y0}" x2="${m.x}" y2="${m.y}" stroke="#111" stroke-width="${2*k}"/><circle cx="${m.x0}" cy="${m.y0}" r="${3.5*k}" fill="#111"/>`;
   });
@@ -185,13 +206,11 @@ function draw(){
     if(m.p.nw) g+=`<circle cx="${m.x}" cy="${m.y}" r="${mr*1.55}" fill="#ffd60a" stroke="#111" stroke-width="${3*k}"/><text x="${m.x}" y="${m.y-mr*1.55-5*k}" text-anchor="middle" font-size="${15*k}" font-weight="900" fill="#111" paint-order="stroke" stroke="#ffd60a" stroke-width="${6*k}">새 공고</text>`;
     g+=`<circle cx="${m.x}" cy="${m.y}" r="${mr}" fill="${c}" stroke="#fff" stroke-width="${3*k}"/>`;
     g+=`<text x="${m.x}" y="${m.y+fs*0.36}" text-anchor="middle" font-size="${lab.length>1?fs*0.85:fs}" font-weight="900" fill="#fff">${esc(lab)}</text>`;
-    if(m.out) g+=`<text x="${m.x}" y="${m.y-mr-5*k}" text-anchor="middle" font-size="${13*k}" font-weight="700" fill="#111">↑ ${m.p.km}km</text>`;
     g+='</g>';
   });
-  // 집
-  const hr=24*k;
   g+=`<circle cx="${cx}" cy="${cy}" r="${hr}" fill="#111" stroke="#fff" stroke-width="${4*k}"/>`;
   g+=`<text x="${cx}" y="${cy+7*k}" text-anchor="middle" font-size="${20*k}" font-weight="900" fill="#fff">집</text>`;
+  labels.forEach(l=>{g+=`<text x="${l.x}" y="${l.y}" text-anchor="middle" font-size="${l.f}" font-weight="${l.weight}" fill="#111" paint-order="stroke" stroke="#fff" stroke-width="${5*k}" stroke-linejoin="round">${esc(l.t)}</text>`});
   svg.setAttribute('viewBox',`0 0 ${S} ${S}`);
   svg.innerHTML=g;
 }

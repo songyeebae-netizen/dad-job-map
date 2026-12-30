@@ -48,6 +48,7 @@ h2{font-size:28px;margin:18px 0 10px;font-weight:900}
 .kv span{font-weight:700;overflow-wrap:anywhere}
 .call{display:block;margin:12px 0 0;padding:14px 16px;border-radius:14px;background:#111;color:#fff;text-decoration:none;font-size:22px;font-weight:900;line-height:1.3}
 .call small{display:block;font-size:18px;font-weight:700;opacity:.85}
+.up{display:block;width:100%;margin:14px 0 0;padding:14px 16px;border-radius:14px;border:0;background:#e8e8e8;color:#111;font:inherit;font-size:21px;font-weight:900;text-align:center;cursor:pointer}
 .go{display:block;margin:12px 0 0;padding:14px 16px;border-radius:14px;border:3px solid var(--done);color:var(--done);text-decoration:none;font-size:21px;font-weight:900;text-align:center}
 .foot{font-size:17px;color:var(--soft);border-top:2px solid var(--line);margin-top:16px;padding-top:12px}
 .added{font-size:19px;font-weight:900;color:#111;background:#eef3ee;display:inline-block;padding:1px 10px;border-radius:8px;margin:4px 0 2px}
@@ -293,6 +294,7 @@ function det(p){
   if(p.url) h+=`<a class="go" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.ul||'원래 공고 보기')} ›</a>`;
   if(p.s==='shut') h+=`<p class="note">이미 마감된 곳이라 지원하지 않아도 됩니다.</p>`;
   if(p.ct&&p.ct.length) h+=`<p class="note">전화가 바로 안 걸리면 위 번호를 보고 직접 눌러 주세요.</p>`;
+  h+=`<button type="button" class="up" data-up="1">▲ 지도로 올라가기</button>`;
   return h;
 }
 const md=d=>d?(+d.slice(5,7))+'월 '+(+d.slice(8))+'일':'';
@@ -314,7 +316,7 @@ function kRows(){
    <div class="added">${q.add?md(q.add)+' 올림':''}</div>
    <div class="note">${esc(q.what)}</div>
    <div class="more">눌러서 자세히 보기 ›</div></div>
-   <div class="det"><div class="kv">${kv('하는 일',q.what)}${kv('조건',q.who)}${kv('보수',q.pay)}${kv('근무 시간',q.hrs)}${kv('모집 시기',q.when)}${kv('신청 방법',q.how)}</div>${(q.ct||[]).map(([w,n])=>`<a class="call" href="tel:${n.replace(/[^0-9]/g,'')}">전화 걸기: ${esc(n)}<small>${esc(w)}</small></a>`).join('')}${q.url?`<a class="go" href="${esc(q.url)}" target="_blank" rel="noopener">${esc(q.ul||'안내 보기')} ›</a>`:''}</div></div>`}).join('');
+   <div class="det"><div class="kv">${kv('하는 일',q.what)}${kv('조건',q.who)}${kv('보수',q.pay)}${kv('근무 시간',q.hrs)}${kv('모집 시기',q.when)}${kv('신청 방법',q.how)}</div>${(q.ct||[]).map(([w,n])=>`<a class="call" href="tel:${n.replace(/[^0-9]/g,'')}">전화 걸기: ${esc(n)}<small>${esc(w)}</small></a>`).join('')}${q.url?`<a class="go" href="${esc(q.url)}" target="_blank" rel="noopener">${esc(q.ul||'안내 보기')} ›</a>`:''}<button type="button" class="up" data-up="1">▲ 지도로 올라가기</button></div></div>`}).join('');
 }
 function logHtml(){
   const from=ago(29), days={};
@@ -358,7 +360,7 @@ function goTo(i){
 }
 svg.addEventListener('click',e=>{const g=e.target.closest('[data-i]');if(g)goTo(+g.dataset.i)});
 const lists=document.getElementById('lists');
-lists.addEventListener('click',e=>{const sb=e.target.closest('[data-m]');if(sb){mode=sb.dataset.m;render();return}if(e.target.closest('a'))return;const r=e.target.closest('.row');if(r)toggle(r)});
+lists.addEventListener('click',e=>{if(e.target.closest('[data-up]')){document.getElementById('box').scrollIntoView({behavior:'smooth',block:'start'});return}const sb=e.target.closest('[data-m]');if(sb){mode=sb.dataset.m;render();return}if(e.target.closest('a'))return;const r=e.target.closest('.row');if(r)toggle(r)});
 lists.addEventListener('keydown',e=>{const r=e.target.closest('.row');if(r&&e.target===r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle(r)}});
 
 const zb=document.getElementById('zb');

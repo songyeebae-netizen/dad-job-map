@@ -70,7 +70,7 @@ h2{font-size:28px;margin:18px 0 10px;font-weight:900}
 <header>
   <h1>근무처 탐색 지도</h1>
   <p class="sub">집에서 5km 안에 있는 곳만 지도에 넣고, 가까운 곳부터 1, 2, 3 번호를 매겼습니다. 경비 일은 밤에 6시간 이상 쉬는 곳만 넣었습니다. 거리는 집에서 잰 직선거리입니다.</p>
-  <p class="sub" style="color:#111;font-weight:700;margin-top:6px">지도의 번호를 누르면 아래 목록의 그곳으로 내려가 자세한 내용과 전화번호가 펼쳐집니다. 노란 테두리는 고용24 등에 게시된 지 3일 안 된 새 공고입니다.</p>
+  <p class="sub" id="maptop" style="color:#111;font-weight:700;margin-top:6px;scroll-margin-top:8px">지도의 번호를 누르면 아래 목록의 그곳으로 내려가 자세한 내용과 전화번호가 펼쳐집니다. 노란 테두리는 고용24 등에 게시된 지 3일 안 된 새 공고입니다.</p>
   <div class="key">
     <span><i style="background:var(--todo)"></i>아직 지원 안 함</span>
     <span><i style="background:var(--done)"></i>지원 완료</span>
@@ -361,7 +361,7 @@ function goTo(i){
 }
 svg.addEventListener('click',e=>{const g=e.target.closest('[data-i]');if(g)goTo(+g.dataset.i)});
 const lists=document.getElementById('lists');
-lists.addEventListener('click',e=>{if(e.target.closest('[data-up]')){document.getElementById('box').scrollIntoView({behavior:'smooth',block:'start'});return}const sb=e.target.closest('[data-m]');if(sb){mode=sb.dataset.m;render();return}if(e.target.closest('a'))return;const r=e.target.closest('.row');if(r)toggle(r)});
+lists.addEventListener('click',e=>{if(e.target.closest('[data-up]')){document.getElementById('maptop').scrollIntoView({behavior:'smooth',block:'start'});return}const sb=e.target.closest('[data-m]');if(sb){mode=sb.dataset.m;render();return}if(e.target.closest('a'))return;const r=e.target.closest('.row');if(r)toggle(r)});
 lists.addEventListener('keydown',e=>{const r=e.target.closest('.row');if(r&&e.target===r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle(r)}});
 
 const zb=document.getElementById('zb');

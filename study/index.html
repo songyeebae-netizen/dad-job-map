@@ -126,7 +126,8 @@
   function load(k){try{return JSON.parse(localStorage.getItem("winter:"+k))||{};}catch(e){return {};}}
   function save(k,v){try{localStorage.setItem("winter:"+k,JSON.stringify(v));}catch(e){}}
 
-  var now = midnight(new Date()), wd = now.getDay(), tk = key(now);
+  var qd=(location.search.match(/[?&]d=(\d{4})-(\d{2})-(\d{2})/)||[]);
+  var now = qd.length ? new Date(+qd[1],+qd[2]-1,+qd[3]) : midnight(new Date()), wd = now.getDay(), tk = key(now);
   var week = Math.floor((now - START)/(7*864e5))+1;
   document.getElementById("todayLine").textContent =
     (now.getMonth()+1)+"월 "+now.getDate()+"일 "+DAYS[wd]+"요일" + (now>=START&&now<=END ? " · 방학 "+week+"주차" : "");

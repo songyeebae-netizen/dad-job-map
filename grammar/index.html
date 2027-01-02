@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2f6fd6">
+<title>방학 영문법 예습 영상</title>
+<meta name="claude:search" content="중학생이 겨울방학 영어 문법 학습지를 풀기 전에 볼 EBS 무료 강의를 DAY별로 모은 예습 목록입니다. 학습일마다 두 DAY 분량의 영상 버튼과 다 봤어요 체크가 있고, 다음 차례 날이 파란 테두리로 표시됩니다. 영어 문법 인강 시간표, 예습 체크리스트와 비슷합니다.">
+<style>
+  :root{
+    --blue:#2f6fd6; --blue-soft:#e8f0fd;
+    --green:#1f9d57; --green-soft:#e6f6ec;
+    --purple:#7b4fd1; --purple-soft:#f0eafc;
+    --ink:#1f2633; --muted:#6b7483; --line:#dde2ea; --bg:#f6f8fb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;color-scheme:light;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink)}
+  .wrap{max-width:760px;margin:0 auto;padding:16px 12px 48px}
+  h1{font-size:23px;margin:4px 0 2px}
+  .sub{color:var(--muted);font-size:14px;margin:4px 0 12px;line-height:1.5}
+  .notice{background:#fff;border-left:6px solid var(--green);border-radius:10px;padding:12px 14px;margin:10px 0 14px;font-size:15px;line-height:1.55}
+  .progress{font-weight:700;font-size:15px;margin:0 0 10px}
+  .bar{height:10px;background:#e4e8ef;border-radius:6px;overflow:hidden;margin-bottom:16px}
+  .bar i{display:block;height:100%;background:var(--green);width:0}
+  h2{font-size:17px;margin:22px 2px 8px;color:var(--muted)}
+  .day{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px;margin:0 0 10px}
+  .day.next{border-color:var(--blue);box-shadow:0 2px 0 rgba(47,111,214,.15)}
+  .day.done{opacity:.6}
+  .head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .dnum{font-weight:800;font-size:18px}
+  .day.next .dnum::after{content:"다음 차례";font-size:11px;font-weight:700;background:var(--blue);color:#fff;border-radius:8px;padding:2px 7px;margin-left:8px;vertical-align:2px}
+  .chk{border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 10px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;color:var(--ink);white-space:nowrap}
+  .day.done .chk{border-color:var(--green);background:var(--green-soft);color:#13703d}
+  .vids{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  a.v{display:block;text-decoration:none;color:var(--ink);border-radius:12px;padding:10px;border:2px solid transparent;line-height:1.35}
+  a.v.one{background:var(--blue-soft)} a.v.two{background:var(--purple-soft)}
+  a.v:active{transform:scale(.98)}
+  .vol{font-size:11px;font-weight:700;color:var(--muted)}
+  .topic{font-size:15px;font-weight:800;margin:2px 0 4px}
+  .lec{font-size:13px}
+  .lec b{color:var(--blue)} a.v.two .lec b{color:var(--purple)}
+  .tip{font-size:12px;color:var(--muted);margin-top:3px}
+  .help{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.65;color:#3a4352}
+  .help b{color:var(--ink)}
+  @media (max-width:480px){ .vids{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📺 방학 영문법 예습 영상</h1>
+  <p class="sub">하루에 학습지 두 DAY를 해요. 풀기 전에 그날 두 DAY의 영상을 먼저 봐요. 한 편에 10분 안팎이라 두 편 합쳐 20분쯤이에요.</p>
+
+  <div class="notice">
+    🔑 <b>EBS 로그인을 먼저 해요.</b> 로그인 안 하면 앞부분 5분만 나와요. (회원가입·강의 모두 무료)<br>
+    👉 버튼을 누르면 강좌 페이지가 열려요. <b>강의 목록 → "모두 펼치기"</b>를 누르고, 적힌 <b>○○강</b>의 <b>학습하기</b>를 누르면 돼요.
+  </div>
+
+  <p class="progress" id="prog"></p>
+  <div class="bar"><i id="barfill"></i></div>
+
+  <div id="list"></div>
+
+  <h2>엄마가 보는 안내</h2>
+  <div class="help">
+    <b>쓰는 강좌:</b> EBS 중학 <b>[중1] 포텐 영문법(2022개정)</b> 52강, <b>[중2] 포텐 영문법(2022개정)</b> 50강. 둘 다 한 강 10분 안팎의 무료 강의입니다.<br>
+    <b>순서:</b> 1탄을 하루 2 DAY씩 12일 동안 하고, 끝나면 2탄을 하루 2 DAY씩 12일 동안 합니다.<br>
+    <b>"복습"</b> 표시: 딱 맞는 새 강의가 없어 앞에서 본 강의를 한 번 더 보는 날입니다.<br>
+    <b>홈 화면에 넣기:</b> 크롬에서 이 페이지를 열고 ⋮ → <b>홈 화면에 추가</b>.<br>
+    <b>체크 기록:</b> 이 기기에만 저장됩니다. EBS 중학 앱으로 보면 이어보기가 편합니다.
+  </div>
+</div>
+
+<script>
+(function(){
+  var C = {
+    1:{name:"[중1] 포텐 영문법", url:"https://mid.ebs.co.kr/course/view?courseId=100006213"},
+    2:{name:"[중2] 포텐 영문법", url:"https://mid.ebs.co.kr/course/view?courseId=100007120"}
+  };
+  // [1탄 주제, 강좌, 강, 강 제목, 메모], [2탄 주제, 강좌, 강, 강 제목, 메모]
+  var D = [
+    [["명사: 누가, 무엇을",1,1,"품사와 문장성분"],["시제: 현재와 과거",2,6,"현재 / 과거 / 미래시제"]],
+    [["형용사: 어떤",1,24,"형용사"],["수동태: 능동과 수동",1,45,"수동태"]],
+    [["부사: 어떻게",1,27,"부사"],["비교급 만들기",1,29,"비교급"]],
+    [["문장 뼈대: 동사 찾기",1,2,"be동사의 현재형","is, are도 동사예요"],["1형식과 2형식",2,1,"문장의 형식"]],
+    [["명사 덩어리",1,19,"관사"],["미래 (will, be going to)",1,15,"미래 표현"]],
+    [["be동사 뒤 보어",1,41,"문장의 형식(2)","2형식 문장"],["과거분사 만들기",2,15,"수동태 (1)","수동태 개념과 형태"]],
+    [["부사: 언제, 어디서",1,27,"부사","복습"],["than으로 비교하기",2,35,"비교급과 최상급"]],
+    [["주어와 동사",1,40,"문장의 형식(1)","1형식 문장"],["3형식과 4형식",1,43,"문장의 형식(4)","4형식 문장"]],
+    [["주어, 목적어, 보어",1,41,"문장의 형식(2)","복습"],["진행형",2,7,"진행시제"]],
+    [["감각동사 뒤 보어",2,2,"감각동사"],["능동을 수동으로 바꾸기",1,45,"수동태","복습"]],
+    [["very, 빈도 부사",1,28,"빈도부사"],["최상급",1,30,"최상급"]],
+    [["주어+동사+목적어/보어",1,42,"문장의 형식(3)","3형식 문장"],["4형식을 3형식으로",2,3,"수여동사"]],
+    [["동명사 (-ing)",1,47,"동명사"],["현재완료 모양",2,8,"현재완료시제 (1)"]],
+    [["명사 뒤 전치사구",1,35,"위치 전치사"],["과거 수동태",2,16,"수동태 (2)","수동태의 시제"]],
+    [["동사를 꾸미는 전치사구",1,32,"시간 전치사(1)","at, on, in"],["불규칙 비교급·최상급",1,29,"비교급","복습"]],
+    [["괄호로 묶고 뼈대 찾기",1,36,"여러 가지 전치사"],["5형식 (목적어+보어)",1,44,"문장의 형식(5)"]],
+    [["to부정사 (~하는 것)",1,48,"to부정사의 명사적 쓰임"],["현재완료의 뜻",2,9,"현재완료시제 (2)","경험·계속·완료"]],
+    [["분사 (-ing, -ed)",2,29,"현재분사와 과거분사 (1)"],["조동사 수동태, by 생략",2,17,"수동태 (3)"]],
+    [["to부정사 (~하기 위해)",1,50,"to부정사의 부사적 쓰임"],["원급 비교 (as ~ as)",2,36,"원급 비교"]],
+    [["형용사 자리, 부사 자리",2,2,"감각동사","복습"],["5형식 (목적어+to부정사)",2,4,"5형식 동사 (1)"]],
+    [["명사절 (that, what)",1,52,"접속사와 절"],["과거와 현재완료 구분",2,12,"현재완료시제 (5)","유의사항"]],
+    [["관계대명사절 (who, which)",2,46,"관계대명사 (1)","주격"],["능동과 수동 고르기",2,15,"수동태 (1)","복습"]],
+    [["부사절 (when, because, if)",2,40,"접속사 (2)","41·42강도 이어서 보면 좋아요"],["비교 표현 종합",1,31,"여러 가지 비교 표현"]],
+    [["긴 주어 뒤 진짜 동사",2,47,"관계대명사 (2)","주어 뒤 꾸밈 덩어리 연습"],["사역동사와 지각동사",2,5,"5형식 동사 (2)"]]
+  ];
+  // 공부 순서: 1탄을 하루 2 DAY씩(1~12일째), 끝나면 2탄을 하루 2 DAY씩(13~24일째)
+  var VOL=[{name:"1탄 · 품사와 문장 뼈대",cls:"one",col:0},{name:"2탄 · 시제·수동태·비교·문장 형식",cls:"two",col:1}];
+  var S=[]; // 학습일마다 [권, 첫 DAY 번호]
+  for(var v=0;v<2;v++) for(var k=0;k<12;k++) S.push([v,2*k+1]);
+  var KEY = "grammarPrev:order2";
+  function load(){try{return JSON.parse(localStorage.getItem(KEY))||{};}catch(e){return {};}}
+  function save(x){try{localStorage.setItem(KEY,JSON.stringify(x));}catch(e){}}
+  var done = load();
+
+  function card(v,dayNo,cls){
+    var c=C[v[1]], memo=v[4]||"";
+    var a=document.createElement("a");
+    a.className="v "+cls; a.href=c.url; a.target="_blank"; a.rel="noopener";
+    a.innerHTML='<div class="vol">DAY '+(dayNo<10?"0":"")+dayNo+'</div><div class="topic">'+v[0]+'</div>'+
+      '<div class="lec">'+c.name+' <b>'+v[2]+'강</b> '+v[3]+'</div>'+(memo?'<div class="tip">'+(memo==="복습"?"🔁 복습":"💡 "+memo)+'</div>':'');
+    return a;
+  }
+
+  function render(){
+    var list=document.getElementById("list"); list.innerHTML="";
+    var next=-1, cnt=0;
+    for(var i=0;i<S.length;i++){ if(done[i+1]) cnt++; else if(next<0) next=i; }
+    for(var i=0;i<S.length;i++){
+      var vol=VOL[S[i][0]], d1=S[i][1];
+      if(i%12===0){ var h=document.createElement("h2"); h.textContent=vol.name+" ("+(i+1)+"~"+(i+12)+"일째)"; list.appendChild(h); }
+      var n=i+1, box=document.createElement("div");
+      box.className="day"+(done[n]?" done":"")+(i===next?" next":"");
+      var head=document.createElement("div"); head.className="head";
+      var t=document.createElement("span"); t.className="dnum"; t.textContent=n+"일째 · "+(S[i][0]?"2탄":"1탄")+" DAY "+d1+"~"+(d1+1);
+      var b=document.createElement("button"); b.type="button"; b.className="chk";
+      b.textContent=done[n]?"✅ 다 봤어요":"⬜ 다 봤어요";
+      b.onclick=(function(k){return function(){ if(done[k]) delete done[k]; else done[k]=1; save(done); render(); };})(n);
+      head.appendChild(t); head.appendChild(b); box.appendChild(head);
+      var g=document.createElement("div"); g.className="vids";
+      g.appendChild(card(D[d1-1][vol.col],d1,vol.cls));
+      g.appendChild(card(D[d1][vol.col],d1+1,vol.cls));
+      box.appendChild(g); list.appendChild(box);
+    }
+    document.getElementById("prog").textContent = cnt===S.length ? "🎉 24일 예습 모두 끝! 정말 잘했어요." : "⭐ 예습 "+cnt+" / 24일" + (next>=0?" · 오늘은 "+(next+1)+"일째 차례":"");
+    document.getElementById("barfill").style.width=(cnt/S.length*100)+"%";
+  }
+  render();
+})();
+</script>
+</body>
+</html>

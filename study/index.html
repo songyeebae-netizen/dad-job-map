@@ -306,7 +306,6 @@
     return HW.filter(function(h){ return h.k!=="dy" || (study && (wd===1||wd===3||wd===5)); });
   }
   drawTable(); render(); renderChoice();
-  if(/[?&]dbg=1/.test(location.search)){ setTimeout(function(){ var vw=document.documentElement.clientWidth, out=[]; Array.prototype.forEach.call(document.querySelectorAll("body *"),function(e){var r=e.getBoundingClientRect(); if(r.right>vw+1) out.push(e.tagName+"."+e.className+" "+Math.round(r.right));}); notice.innerHTML+="<br>DBG vw="+vw+" sw="+document.documentElement.scrollWidth+" "+out.slice(0,12).join(" | "); },300); }
 
 })();
 </script>

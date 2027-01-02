@@ -302,7 +302,7 @@
     var todo=(study?3:0)+(preview?0:hw.length);
     var n=(study?COLS.filter(function(c){return state[c];}).length:0)+(preview?0:hw.filter(function(h){return state[h.k];}).length);
     document.getElementById("cheer").textContent = !todo ? "" : n===todo ? "🎉 오늘 할 일 모두 끝! 멋져요!" : n>0 ? "좋아요! "+(todo-n)+"개 남았어요." : "";
-    streak(); renderLog();
+    streak(); renderLog(); syncSheet();
   }
   function toggle(i){ var c=COLS[i]; state[c]=!state[c]; save(tk,state); render(); }
   function full(d){var s=load(key(d));return s.en&&s.ma&&s.ex;}
@@ -337,7 +337,7 @@
     var isDone=done.indexOf(pick)>=0;
     pl.innerHTML="이번 주("+Math.max(1,Math.min(8,week))+"주차) 선택: <b>"+pick+"</b>";
     var btn=document.createElement("button"); btn.type="button"; btn.textContent=isDone?"다시 안 한 걸로":"다 했어요!";
-    btn.onclick=function(){ var s2=load("choices"); var d2=s2.done||[]; var i=d2.indexOf(pick); if(i>=0) d2.splice(i,1); else d2.push(pick); s2.done=d2; save("choices",s2); renderChoice(); renderLog(); };
+    btn.onclick=function(){ var s2=load("choices"); var d2=s2.done||[]; var i=d2.indexOf(pick); if(i>=0) d2.splice(i,1); else d2.push(pick); s2.done=d2; save("choices",s2); renderChoice(); renderLog(); syncSheet(); };
     pl.appendChild(btn);
   }
   function todayHw(){
@@ -386,6 +386,25 @@
     var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
     a.download="winter-record.csv"; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
   };
+
+  // 엄마 시트로 보내기 (주소를 넣으면 켜짐)
+  var SHEET_URL = "";
+  var syncTimer=null;
+  function syncSheet(){
+    if(!SHEET_URL || now<START) return;
+    clearTimeout(syncTimer);
+    syncTimer=setTimeout(function(){
+      var days=[], last = now<END?now:END;
+      for(var x=new Date(START); x<=last; x.setDate(x.getDate()+1)){
+        var st=load(key(x)), it=dayItems(x), o={d:key(x)};
+        ["en","ma","ex","rd","dy","pe"].forEach(function(k){ o[k]= it.indexOf(k)<0 ? "-" : (st[k]?"O":"X"); });
+        o.todo=it.length; o.done=it.filter(function(k){return st[k];}).length;
+        days.push(o);
+      }
+      var ch=(load("choices").done||[]).map(function(c){return c.replace(/^\S+\s/,"");});
+      try{ fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({days:days,choices:ch})}); }catch(e){}
+    },1500);
+  }
   drawTable(); render(); renderChoice();
 
 })();

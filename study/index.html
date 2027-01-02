@@ -46,6 +46,16 @@
   .help{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6;color:#3a4352}
   .help b{color:var(--ink)}
   .how{margin-top:8px;line-height:1.8}
+  .hw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .hw .chk{border-color:#cfd6e2}
+  .hw .chk.done{border-color:var(--blue);background:var(--blue-soft);color:#1d4f9c}
+  .hw .chk .sm{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:2px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:9px 13px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;color:var(--ink)}
+  .chip.pick{border-color:var(--purple);background:var(--purple-soft);color:#5a34a8}
+  .chip.did{opacity:.6}
+  .pickline{font-size:15px;margin:10px 2px 0;line-height:1.6}
+  .pickline button{border:2px solid var(--purple);background:#fff;color:#5a34a8;border-radius:12px;padding:6px 12px;font:inherit;font-weight:800;cursor:pointer;margin-left:6px}
   .legend{font-size:13px;color:var(--muted);margin:8px 2px 0;line-height:1.6}
   @media (max-width:420px){
     table{border-spacing:4px}
@@ -66,7 +76,7 @@
     </div>
     <div class="streak" id="streak">⭐ 연속 0일</div>
   </header>
-  <p class="sub">오늘 줄에서 <b>왼쪽부터 차례대로</b> 눌러요. 영어 → 수학 → 탐구, 사이에 5분 쉬기!</p>
+  <p class="sub"><b>오전</b>에는 오늘 줄을 왼쪽부터 차례대로 눌러요(영어 → 수학 → 탐구, 사이에 5분 쉬기). <b>오후나 저녁</b>에는 아래 <b>학교 숙제</b>를 해요.</p>
 
   <div class="notice" id="notice"></div>
 
@@ -80,6 +90,14 @@
     <tbody id="tbody"></tbody>
   </table>
   <p class="legend">🔑 EBS 로그인이 되어 있어야 끝까지 볼 수 있어요. 안 되면 엄마에게 말해요. · 📄 종이로 하는 것 · 🔄 엔트리와 스도쿠는 휴대폰을 옆으로 눕히면 더 잘 보여요.</p>
+
+  <h2>🏫 학교 숙제 (오후·저녁)</h2>
+  <div class="hw" id="hw"></div>
+  <p class="legend">📖 책 읽기는 주말에도 20분씩 해요. ✏️ 일기는 월·수·금에 5줄 넘게, 나의 하루나 쓰고 싶은 주제로 써요.</p>
+
+  <h2 id="choice">🎨 이번 주 선택 과제 고르기</h2>
+  <div class="chips" id="chips"></div>
+  <p class="pickline" id="pickline"></p>
 
   <h2>🧭 처음 하는 법</h2>
   <div class="help how">
@@ -105,7 +123,9 @@
     <b>홈 화면에 넣기:</b> 크롬에서 이 페이지를 열고 오른쪽 위 ⋮ → <b>홈 화면에 추가</b>를 누르면 앱처럼 한 번에 열립니다.<br>
     <b>체크 기록:</b> 이 기기(휴대폰이나 컴퓨터)에만 저장됩니다. 다른 기기에서는 체크가 따로 남습니다.<br>
     <b>체험 주간(1월 11일~29일):</b> 유료 체험을 시작했다면, 그 주에는 수학·탐구 칸 대신 체험 앱의 그날 시간표를 합니다.<br>
-    <b>쉬는 날:</b> 토·일요일, 설 연휴(2월 8일·9일)는 쉬는 날로 표시됩니다.
+    <b>쉬는 날:</b> 토·일요일, 설 연휴(2월 8일·9일)는 쉬는 날로 표시됩니다. 학교 숙제인 책 읽기와 몸 움직이기는 쉬는 날에도 체크할 수 있습니다.<br>
+    <b>학교 일정:</b> 도서실 개방 1월 4일~2월 26일, 방과후 프로그램 1월 11일~2월 5일, 실력다짐교실 1월 4일~8일(신청한 학생만).<br>
+    <b>개학 준비:</b> 3월 1일(월) 국기 달기, 3월 2일(화) 8시 40분까지 4학년 교실로 갑니다(급식 있음, 12시 40분 하교). 마지막 주에는 위 알림 칸에 함께 나옵니다.
   </div>
 </div>
 
@@ -122,7 +142,7 @@
   // 요일(1=월 … 5=금) → [영어, 수학, 탐구]
   var PLAN = {
     1:[{ic:"📄",t:"영어 학습지",tag:"DAY",paper:1},{ic:"🤖",t:"엔트리봇 미션",tag:"쉬움부터 🔄",url:ENTRY},{ic:"📺",t:"EBS 겨울방학생활",tag:"3학년 한 강 🔑",url:EBS_WINTER}],
-    2:[{ic:"📄",t:"영어 학습지",tag:"DAY",paper:1},{ic:"🔢",t:"숫자 스도쿠",tag:"EBSMath 초급 🔄",url:SUDOKU},{ic:"📚",t:"책 읽기",tag:"좋아하는 책 📄",paper:1}],
+    2:[{ic:"📄",t:"영어 학습지",tag:"DAY",paper:1},{ic:"🔢",t:"숫자 스도쿠",tag:"EBSMath 초급 🔄",url:SUDOKU},{ic:"🎨",t:"선택 과제",tag:"이번 주 고른 것 📄",paper:1,goto:"choice"}],
     3:[{ic:"🔤",t:"파닉스 영상",tag:"EBS Touch! 🔑",url:PHONICS},{ic:"🤖",t:"엔트리봇 미션",tag:"쉬움부터 🔄",url:ENTRY},{ic:"📺",t:"EBS 겨울방학생활",tag:"3학년 한 강 🔑",url:EBS_WINTER}],
     4:[{ic:"📄",t:"영어 학습지",tag:"DAY",paper:1},{ic:"🔢",t:"숫자 스도쿠",tag:"EBSMath 초급 🔄",url:SUDOKU},{ic:"🐱",t:"과학할고양",tag:"EBS 과학 영상 🔑",url:SCI_CAT}],
     5:[{ic:"📄",t:"영어 학습지",tag:"DAY",paper:1},{ic:"🤖",t:"엔트리봇 미션",tag:"쉬움부터 🔄",url:ENTRY},{ic:"🐱",t:"과학할고양",tag:"다음 편 한 개 🔑",url:SCI_CAT}]
@@ -149,14 +169,16 @@
 
   var notice = document.getElementById("notice");
   var study = isStudyDay(now);
+  var READY = "🎒 <b>개학 준비</b>: 3월 1일(월)에는 국기를 달아요. 3월 2일(화) <b>8시 40분까지 4학년 교실</b>로 가요. 신발은 신발장에 넣지 말고 비닐봉지에 담아 가요. 급식 먹고 12시 40분에 집에 와요.";
   if(now < START) notice.innerHTML = "🚀 탐험은 <b>1월 4일 월요일</b>에 시작해요. 표를 미리 눌러 구경해 봐도 좋아요!";
-  else if(now > END) notice.innerHTML = "🎉 방학 탐험 끝! 정말 수고했어요. 3월 2일 개학 날 만나요.";
-  else if(!study) notice.innerHTML = "😴 오늘은 <b>쉬는 날</b>이에요. 놀고, 읽고 싶은 책이 있으면 읽어요.";
+  else if(now > END) notice.innerHTML = "🎉 방학 탐험 끝! 정말 수고했어요.<br>"+READY;
+  else if(!study) notice.innerHTML = "😴 오늘은 <b>쉬는 날</b>이에요. 학교 숙제인 <b>책 20분</b>과 몸 움직이기만 하고 푹 놀아요.";
   else {
     var dn = englishDay(now), wk = PLAN[wd];
     var en = wk[0].paper ? (dn<=24 ? "영어 학습지 <b>DAY "+dn+"</b>" : "어려웠던 DAY 다시 하기") : "EBS 파닉스 영상 한 편";
     var trial = (now>=new Date(2027,0,11) && now<=new Date(2027,0,29)) ? "<br>🧪 체험 앱을 하는 주라면 수학·탐구 대신 <b>체험 앱 시간표</b>를 해요." : "";
-    notice.innerHTML = "오늘 할 일: "+en+" → "+wk[1].t+" → "+wk[2].t + trial;
+    var diary = (wd===1||wd===3||wd===5) ? ", 일기 5줄" : "";
+    notice.innerHTML = "오전: "+en+" → "+wk[1].t+" → "+wk[2].t+"<br>오후·저녁 학교 숙제: 책 20분"+diary+", 몸 움직이기" + trial + (now>=new Date(2027,1,22) ? "<br>"+READY : "");
   }
 
   // 표 그리기
@@ -169,7 +191,7 @@
       var el;
       if(it.url){ el=document.createElement("a"); el.href=it.url; el.target="_blank"; el.rel="noopener"; }
       else { el=document.createElement("button"); el.type="button";
-        el.onclick=(function(idx,dd){return function(){ if(study&&dd===wd){toggle(idx);} else {alert("종이로 하는 거예요. 다 하면 아래에서 체크해요.");} };})(i,d); }
+        el.onclick=(function(idx,dd,it){return function(){ if(it.goto){document.getElementById(it.goto).scrollIntoView({behavior:"smooth"});return;} if(study&&dd===wd){toggle(idx);} else {alert("종이로 하는 거예요. 다 하면 아래에서 체크해요.");} };})(i,d,it); }
       el.className="cell";
       var tag = it.tag==="DAY" ? ((study&&d===wd&&englishDay(now)<=24) ? "DAY "+englishDay(now)+" 📄" : "종이 한 장 📄") : it.tag;
       el.innerHTML='<span class="ic">'+it.ic+'</span><span>'+it.t+'</span><span class="tag">'+tag+'</span>';
@@ -204,6 +226,43 @@
     document.getElementById("streak").textContent="⭐ 연속 "+n+"일";
   }
   render();
+  // 학교 숙제
+  var inVac = now>=START && now<=END;
+  var HW = [{k:"rd",ic:"📖",t:"책 읽기",sm:"20분"},{k:"dy",ic:"✏️",t:"일기",sm:"5줄 넘게",mwf:1},{k:"pe",ic:"🏃",t:"몸 움직이기",sm:"줄넘기 등 10분"}];
+  function renderHw(){
+    var box=document.getElementById("hw"); box.innerHTML="";
+    HW.forEach(function(h){
+      var on = inVac && (!h.mwf || (study && (wd===1||wd===3||wd===5)));
+      var b=document.createElement("button"); b.type="button"; b.className="chk"+(state[h.k]?" done":"");
+      b.innerHTML='<span class="box">'+(state[h.k]?"✅":h.ic)+'</span>'+h.t+'<span class="sm">'+(on?h.sm:(h.mwf?"월·수·금만":"방학 동안"))+'</span>';
+      b.disabled=!on; if(!on) b.style.opacity=.45;
+      b.onclick=function(){state[h.k]=!state[h.k]; save(tk,state); renderHw();};
+      box.appendChild(b);
+    });
+  }
+  // 선택 과제 (주마다 하나)
+  var CHOICES=["⛄ 눈사람 만들기","💌 가족에게 사랑해요·감사해요 말하기","🎵 좋아하는 노래 듣기","🌟 새로운 취미 1가지 만들기","🌱 식물 키우기","🎹 악기 배우기","🖍️ 그림 그리기","🪢 줄넘기 하기"];
+  var wkKey="week-"+Math.max(1,Math.min(8,week));
+  function renderChoice(){
+    var pick=load(wkKey).pick, done=load("choices").done||[];
+    var chips=document.getElementById("chips"); chips.innerHTML="";
+    CHOICES.forEach(function(c){
+      var b=document.createElement("button"); b.type="button";
+      b.className="chip"+(pick===c?" pick":"")+(done.indexOf(c)>=0?" did":"");
+      b.textContent=(done.indexOf(c)>=0?"✅ ":"")+c;
+      b.onclick=function(){ if(!inVac){return;} var w=load(wkKey); w.pick=(w.pick===c?null:c); save(wkKey,w); renderChoice(); };
+      chips.appendChild(b);
+    });
+    var pl=document.getElementById("pickline");
+    if(!inVac){ pl.textContent="방학 동안 한 주에 하나씩 골라서 해요."; return; }
+    if(!pick){ pl.innerHTML="이번 주에 해 볼 것을 <b>하나</b> 눌러서 골라요."; return; }
+    var isDone=done.indexOf(pick)>=0;
+    pl.innerHTML="이번 주("+Math.max(1,Math.min(8,week))+"주차) 선택: <b>"+pick+"</b>";
+    var btn=document.createElement("button"); btn.type="button"; btn.textContent=isDone?"다시 안 한 걸로":"다 했어요!";
+    btn.onclick=function(){ var s2=load("choices"); var d2=s2.done||[]; var i=d2.indexOf(pick); if(i>=0) d2.splice(i,1); else d2.push(pick); s2.done=d2; save("choices",s2); renderChoice(); };
+    pl.appendChild(btn);
+  }
+  renderHw(); renderChoice();
 })();
 </script>
 </body>

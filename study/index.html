@@ -45,6 +45,7 @@
   .cheer{font-size:17px;font-weight:700;text-align:center;margin:12px 0 0;min-height:24px}
   .help{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6;color:#3a4352}
   .help b{color:var(--ink)}
+  .how{margin-top:8px;line-height:1.8}
   .legend{font-size:13px;color:var(--muted);margin:8px 2px 0;line-height:1.6}
   @media (max-width:420px){
     table{border-spacing:4px}
@@ -80,6 +81,21 @@
   </table>
   <p class="legend">🔑 EBS 로그인이 되어 있어야 끝까지 볼 수 있어요. 안 되면 엄마에게 말해요. · 📄 종이로 하는 것 · 🔄 엔트리는 휴대폰을 옆으로 눕히면 더 잘 보여요.</p>
 
+  <h2>🧭 처음 하는 법</h2>
+  <div class="help how">
+    <b>🤖 엔트리봇 미션</b><br>
+    ① <b>엔트리봇 미션 → 쉬움</b>을 누르고, 지난번 다음 단계를 골라요.<br>
+    ② 왼쪽 블록을 손가락으로 끌어서 <b>시작하기 블록 밑</b>에 붙여요.<br>
+    ③ <b>▶ 시작</b>을 눌러 봐요. 엔트리봇이 길을 못 가면 블록을 바꿔서 다시 해요.
+  </div>
+  <div class="help how">
+    <b>🔢 숫자 스도쿠</b><br>
+    ① <b>시작하기</b>를 누르고, 나오는 설명을 <b>다음으로</b> 눌러 끝까지 읽어요.<br>
+    ② 빈칸을 누르고 아래에서 숫자를 골라요.<br>
+    ③ 가로줄·세로줄·작은 네모 안에 같은 숫자가 없게 채우고 <b>확인</b>을 눌러요.
+  </div>
+  <p class="legend">막히면 10분만 해 보고 다음 칸으로 넘어가도 괜찮아요. 저녁에 엄마에게 어디서 막혔는지 말해 줘요.</p>
+
   <h2>✅ 오늘 다 한 것 누르기</h2>
   <div class="checks" id="checks"></div>
   <p class="cheer" id="cheer"></p>
@@ -99,18 +115,17 @@
   var HOLIDAYS = ["2027-02-08","2027-02-09"];
   var EBS_WINTER = "https://primary.ebs.co.kr/course/view?courseId=100007141";
   var ENTRY = "https://playentry.org/learn";
-  var BALANCE = "https://phet.colorado.edu/ko/simulations/equality-explorer-basics";
+  var SUDOKU = "https://www.ebsmath.co.kr/resource/rscView?cate=213200&cate2=213230&cate3=213231&rscTpDscd=RTP01&grdCd=EGRD03&sortType=&mngtPrdnYn=&menuType=t&itemSize=&level=&type=S&sno=28328&historyYn=study";
   var PHONICS = "https://primary.ebs.co.kr/course/view?courseId=10029514";
   var SCI_CAT = "https://primary.ebs.co.kr/course/view?courseId=10033014";
-  var MAGNET = "https://phet.colorado.edu/ko/simulations/magnet-and-compass";
 
   // 요일(1=월 … 5=금) → [영어, 수학, 탐구]
   var PLAN = {
-    1:[{ic:"📄",t:"영어 학습지",tag:"DAY",paper:1},{ic:"🤖",t:"엔트리봇 미션",tag:"길 찾기 퍼즐 🔄",url:ENTRY},{ic:"📺",t:"EBS 겨울방학생활",tag:"3학년 한 강 🔑",url:EBS_WINTER}],
-    2:[{ic:"📄",t:"영어 학습지",tag:"DAY",paper:1},{ic:"⚖️",t:"저울 퍼즐",tag:"PhET",url:BALANCE},{ic:"📚",t:"책 읽기",tag:"좋아하는 책 📄",paper:1}],
-    3:[{ic:"🔤",t:"파닉스 영상",tag:"EBS Touch! 🔑",url:PHONICS},{ic:"🤖",t:"엔트리봇 미션",tag:"길 찾기 퍼즐 🔄",url:ENTRY},{ic:"📺",t:"EBS 겨울방학생활",tag:"3학년 한 강 🔑",url:EBS_WINTER}],
-    4:[{ic:"📄",t:"영어 학습지",tag:"DAY",paper:1},{ic:"⚖️",t:"저울 퍼즐",tag:"PhET",url:BALANCE},{ic:"🐱",t:"과학할고양",tag:"EBS 과학 영상 🔑",url:SCI_CAT}],
-    5:[{ic:"📄",t:"영어 학습지",tag:"DAY",paper:1},{ic:"🤖",t:"엔트리봇 미션",tag:"길 찾기 퍼즐 🔄",url:ENTRY},{ic:"🧲",t:"과학 실험",tag:"자석과 나침반",url:MAGNET}]
+    1:[{ic:"📄",t:"영어 학습지",tag:"DAY",paper:1},{ic:"🤖",t:"엔트리봇 미션",tag:"쉬움부터 🔄",url:ENTRY},{ic:"📺",t:"EBS 겨울방학생활",tag:"3학년 한 강 🔑",url:EBS_WINTER}],
+    2:[{ic:"📄",t:"영어 학습지",tag:"DAY",paper:1},{ic:"🔢",t:"숫자 스도쿠",tag:"EBSMath 초급",url:SUDOKU},{ic:"📚",t:"책 읽기",tag:"좋아하는 책 📄",paper:1}],
+    3:[{ic:"🔤",t:"파닉스 영상",tag:"EBS Touch! 🔑",url:PHONICS},{ic:"🤖",t:"엔트리봇 미션",tag:"쉬움부터 🔄",url:ENTRY},{ic:"📺",t:"EBS 겨울방학생활",tag:"3학년 한 강 🔑",url:EBS_WINTER}],
+    4:[{ic:"📄",t:"영어 학습지",tag:"DAY",paper:1},{ic:"🔢",t:"숫자 스도쿠",tag:"EBSMath 초급",url:SUDOKU},{ic:"🐱",t:"과학할고양",tag:"EBS 과학 영상 🔑",url:SCI_CAT}],
+    5:[{ic:"📄",t:"영어 학습지",tag:"DAY",paper:1},{ic:"🤖",t:"엔트리봇 미션",tag:"쉬움부터 🔄",url:ENTRY},{ic:"🐱",t:"과학할고양",tag:"다음 편 한 개 🔑",url:SCI_CAT}]
   };
   var DAYS = ["일","월","화","수","목","금","토"];
   var COLS = ["en","ma","ex"], COLNAME = ["영어","수학","탐구"];

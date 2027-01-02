@@ -50,8 +50,13 @@
   td.rest{text-align:center;font-size:14px;font-weight:700;color:var(--muted);background:#fff;border:2px dashed var(--line);border-radius:14px}
   tr.rest-row td.dayname{font-size:13px;line-height:1.2}
   h2{font-size:19px;margin:22px 0 8px}
-  .checks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .chk{border:3px solid var(--line);background:#fff;border-radius:16px;padding:14px 6px;font:inherit;font-size:16px;font-weight:800;cursor:pointer;color:var(--ink)}
+  html,body{max-width:100%;overflow-x:hidden}
+  table td,table th{overflow-wrap:anywhere;word-break:keep-all}
+  .cell,.mini{overflow-wrap:anywhere}
+  .checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .chklabel{grid-column:1/-1;font-size:14px;font-weight:800;color:var(--muted);margin:6px 2px -2px}
+  .chk.hwk.done{border-color:var(--teal);background:var(--teal-soft);color:#0b6b6b}
+  .chk{min-width:0;border:3px solid var(--line);background:#fff;border-radius:16px;padding:14px 4px;font:inherit;font-size:16px;font-weight:800;cursor:pointer;color:var(--ink)}
   .chk .box{display:block;font-size:26px;margin-bottom:4px}
   .chk.done{border-color:var(--green);background:var(--green-soft);color:#13703d}
   .cheer{font-size:17px;font-weight:700;text-align:center;margin:12px 0 0;min-height:24px}
@@ -229,8 +234,19 @@
       b.disabled=!study; if(!study) b.style.opacity=.5;
       b.onclick=function(){toggle(i);}; checks.appendChild(b);
     });
-    var n=COLS.filter(function(c){return state[c];}).length;
-    document.getElementById("cheer").textContent = !study ? "" : n===3 ? "🎉 오늘 탐험 완료! 멋져요!" : n>0 ? "좋아요! "+(3-n)+"개 남았어요." : "";
+    var hw=todayHw();
+    if(hw.length){
+      var lb=document.createElement("div"); lb.className="chklabel"; lb.textContent="🏫 학교 숙제"; checks.appendChild(lb);
+      hw.forEach(function(h){
+        var b=document.createElement("button"); b.type="button"; b.className="chk hwk"+(state[h.k]?" done":"");
+        b.innerHTML='<span class="box">'+(state[h.k]?"✅":"⬜")+'</span>'+h.t;
+        b.onclick=function(){state[h.k]=!state[h.k]; save(tk,state); render(); drawTable();};
+        checks.appendChild(b);
+      });
+    }
+    var todo=(study?3:0)+hw.length;
+    var n=(study?COLS.filter(function(c){return state[c];}).length:0)+hw.filter(function(h){return state[h.k];}).length;
+    document.getElementById("cheer").textContent = !todo ? "" : n===todo ? "🎉 오늘 할 일 모두 끝! 멋져요!" : n>0 ? "좋아요! "+(todo-n)+"개 남았어요." : "";
     streak();
   }
   function toggle(i){ var c=COLS[i]; state[c]=!state[c]; save(tk,state); render(); }
@@ -244,7 +260,6 @@
     }
     document.getElementById("streak").textContent="⭐ 연속 "+n+"일";
   }
-  render();
   // 학교 숙제
   var inVac = now>=START && now<=END;
   var HW = [{k:"rd",ic:"📖",t:"책 20분"},{k:"dy",ic:"✏️",t:"일기 5줄"},{k:"pe",ic:"🏃",t:"운동 10분"}];
@@ -258,7 +273,7 @@
       var done = on && state[h.k];
       b.className="mini"+(done?" done":"");
       b.innerHTML='<span class="b">'+(on?(done?"✅":"⬜"):h.ic)+'</span><span>'+h.t+'</span>';
-      if(on){ b.onclick=function(){state[h.k]=!state[h.k]; save(tk,state); drawTable();}; }
+      if(on){ b.onclick=function(){state[h.k]=!state[h.k]; save(tk,state); drawTable(); render();}; }
       else { b.disabled=true; }
       box.appendChild(b);
     });
@@ -286,7 +301,13 @@
     btn.onclick=function(){ var s2=load("choices"); var d2=s2.done||[]; var i=d2.indexOf(pick); if(i>=0) d2.splice(i,1); else d2.push(pick); s2.done=d2; save("choices",s2); renderChoice(); };
     pl.appendChild(btn);
   }
-  drawTable(); renderChoice();
+  function todayHw(){
+    if(!inVac) return [];
+    return HW.filter(function(h){ return h.k!=="dy" || (study && (wd===1||wd===3||wd===5)); });
+  }
+  drawTable(); render(); renderChoice();
+  if(/[?&]dbg=1/.test(location.search)){ setTimeout(function(){ var vw=document.documentElement.clientWidth, out=[]; Array.prototype.forEach.call(document.querySelectorAll("body *"),function(e){var r=e.getBoundingClientRect(); if(r.right>vw+1) out.push(e.tagName+"."+e.className+" "+Math.round(r.right));}); notice.innerHTML+="<br>DBG vw="+vw+" sw="+document.documentElement.scrollWidth+" "+out.slice(0,12).join(" | "); },300); }
+
 })();
 </script>
 </body>

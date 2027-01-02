@@ -83,7 +83,7 @@
     <b>순서:</b> 1탄을 하루 2 DAY씩 12일 동안 하고, 끝나면 2탄을 하루 2 DAY씩 12일 동안 합니다.<br>
     <b>"복습"</b> 표시: 딱 맞는 새 강의가 없어 앞에서 본 강의를 한 번 더 보는 날입니다.<br>
     <b>홈 화면에 넣기:</b> 크롬에서 이 페이지를 열고 ⋮ → <b>홈 화면에 추가</b>.<br>
-    <b>기록:</b> "다 봤어요"를 누른 날짜와 DAY별 맞은 개수(학습지 기본 쪽 6문제 중)가 이 기기에만 저장됩니다. 상민이가 쓰는 기기에서 <b>엑셀로 내려받기</b>를 누르면 DAY마다 한 줄씩 정리된 파일(grammar-record.csv)이 받아지고, 엑셀에서 바로 열립니다. 맞은 개수가 4개 이하인 DAY는 "보충"으로 표시됩니다.<br>
+    <b>기록:</b> "다 봤어요"를 누른 날짜와 DAY별 맞은 개수(학습지 기본 쪽 6문제 중)가 이 기기에 저장되고 기록 시트로도 보내집니다. 아이가 쓰는 기기에서 <b>엑셀로 내려받기</b>를 누르면 DAY마다 한 줄씩 정리된 파일(grammar-record.csv)이 받아지고, 엑셀에서 바로 열립니다. 맞은 개수가 4개 이하인 DAY는 "보충"으로 표시됩니다.<br>
     <b>영상:</b> EBS 중학 앱으로 보면 이어보기가 편합니다.
   </div>
 </div>
@@ -187,7 +187,7 @@
     var st=[[cnt+" / 24일","예습 영상 본 날"],[ks.length+" / 48","맞은 개수 적은 DAY"],[ks.length?(sum/ks.length).toFixed(1)+" / 6":"–","평균 맞은 개수"],[low+"개","보충 쪽 푼 DAY (4개 이하)"]];
     document.getElementById("stats").innerHTML=st.map(function(x){return '<div class="stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join("");
   }
-  // 시트로 보내기: 상욱이 기록 시트와 같은 웹 앱. kid:"grammar" 분기가 든 코드가 배포됨 (2027-01-02).
+  // 시트로 보내기: 가족 기록 시트의 웹 앱 (kid:"grammar").
   var SHEET_URL = "https://script.google.com/macros/s/AKfycbzFUM1grOWoJB9li7mCwqjTkGrUyIe9uxd03ZexPk4FCBp532-RKuMTHUuUSnTt2JOz2Q/exec";
   // 못 보낸 기록 표시: 시트가 "ok"라고 답할 때까지 이 기기에 남겨 두고, 다시 열거나 인터넷이 연결되면 보냄
   var PEND_KEY="grammarPrev:unsent", pendMem=null, sending=false, syncTimer=null, hideTimer=null;

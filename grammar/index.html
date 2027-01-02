@@ -136,7 +136,7 @@
     var o=document.createElement("option"); o.value=""; o.textContent="–"; se.appendChild(o);
     for(var j=0;j<=6;j++){o=document.createElement("option");o.value=j;o.textContent=j+"/6";se.appendChild(o);}
     if(score[k]!=null) se.value=String(score[k]);
-    se.onchange=function(){ if(se.value==="") delete score[k]; else score[k]=+se.value; saveS(score); render(); };
+    se.onchange=function(){ if(se.value==="") delete score[k]; else score[k]=+se.value; saveS(score); render(); syncSheet(); };
     lab.appendChild(se);
     if(score[k]!=null && score[k]<=4){var w=document.createElement("span");w.className="low";w.textContent="보충";lab.appendChild(w);}
     return lab;
@@ -164,7 +164,7 @@
       var t=document.createElement("span"); t.className="dnum"; t.textContent=n+"일째 · "+(S[i][0]?"2탄":"1탄")+" DAY "+d1+"~"+(d1+1);
       var b=document.createElement("button"); b.type="button"; b.className="chk";
       b.textContent=done[n]?"✅ 다 봤어요":"⬜ 다 봤어요";
-      b.onclick=(function(k){return function(){ if(done[k]) delete done[k]; else done[k]=today(); save(done); render(); };})(n);
+      b.onclick=(function(k){return function(){ if(done[k]) delete done[k]; else done[k]=today(); save(done); render(); syncSheet(); };})(n);
       head.appendChild(t); head.appendChild(b); box.appendChild(head);
       var g=document.createElement("div"); g.className="vids";
       g.appendChild(card(D[d1-1][vol.col],d1,vol.cls));
@@ -180,6 +180,24 @@
     ks.forEach(function(k){sum+=score[k]; if(score[k]<=4) low++;});
     var st=[[cnt+" / 24일","예습 영상 본 날"],[ks.length+" / 48","맞은 개수 적은 DAY"],[ks.length?(sum/ks.length).toFixed(1)+" / 6":"–","평균 맞은 개수"],[low+"개","보충 쪽 푼 DAY (4개 이하)"]];
     document.getElementById("stats").innerHTML=st.map(function(x){return '<div class="stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join("");
+  }
+  // 시트로 보내기: 상욱이 기록 시트와 같은 웹 앱. 새 코드(kid:"grammar" 분기)가 배포된 뒤에만 SYNC_ON을 true로 바꾼다.
+  var SHEET_URL = "https://script.google.com/macros/s/AKfycbzFUM1grOWoJB9li7mCwqjTkGrUyIe9uxd03ZexPk4FCBp532-RKuMTHUuUSnTt2JOz2Q/exec";
+  var SYNC_ON = false, syncTimer = null;
+  function syncSheet(){
+    if(!SYNC_ON || !SHEET_URL) return;
+    clearTimeout(syncTimer);
+    syncTimer=setTimeout(function(){
+      var rows=[];
+      for(var i=0;i<S.length;i++){
+        var vol=S[i][0], d1=S[i][1], day=done[i+1];
+        for(var j=0;j<2;j++){
+          var dn=d1+j, k=(vol+1)+"-"+(dn<10?"0":"")+dn, sc=score[(vol+1)+"-"+dn];
+          rows.push({k:k, d:typeof day==="string"?day:"", s:sc==null?null:sc});
+        }
+      }
+      try{ fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({kid:"grammar",rows:rows})}); }catch(e){}
+    },1500);
   }
   document.getElementById("exp").onclick=function(){
     var rows=[["학습일","권","DAY","주제","예습 영상","영상 본 날짜","맞은 개수(6문제 중)","보충"]];

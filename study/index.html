@@ -234,18 +234,20 @@
       b.disabled=!study; if(!study) b.style.opacity=.5;
       b.onclick=function(){toggle(i);}; checks.appendChild(b);
     });
-    var hw=todayHw();
+    var hw=todayHw(), preview=!hw.length;
+    if(preview) hw=HW;
     if(hw.length){
-      var lb=document.createElement("div"); lb.className="chklabel"; lb.textContent="🏫 학교 숙제"; checks.appendChild(lb);
+      var lb=document.createElement("div"); lb.className="chklabel"; lb.textContent="🏫 학교 숙제"+(preview?" (방학 동안 체크해요)":""); checks.appendChild(lb);
       hw.forEach(function(h){
         var b=document.createElement("button"); b.type="button"; b.className="chk hwk"+(state[h.k]?" done":"");
         b.innerHTML='<span class="box">'+(state[h.k]?"✅":"⬜")+'</span>'+h.t;
-        b.onclick=function(){state[h.k]=!state[h.k]; save(tk,state); render(); drawTable();};
+        if(preview){ b.disabled=true; b.style.opacity=.5; }
+        else b.onclick=function(){state[h.k]=!state[h.k]; save(tk,state); render(); drawTable();};
         checks.appendChild(b);
       });
     }
-    var todo=(study?3:0)+hw.length;
-    var n=(study?COLS.filter(function(c){return state[c];}).length:0)+hw.filter(function(h){return state[h.k];}).length;
+    var todo=(study?3:0)+(preview?0:hw.length);
+    var n=(study?COLS.filter(function(c){return state[c];}).length:0)+(preview?0:hw.filter(function(h){return state[h.k];}).length);
     document.getElementById("cheer").textContent = !todo ? "" : n===todo ? "🎉 오늘 할 일 모두 끝! 멋져요!" : n>0 ? "좋아요! "+(todo-n)+"개 남았어요." : "";
     streak();
   }

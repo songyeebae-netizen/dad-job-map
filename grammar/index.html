@@ -52,6 +52,10 @@
   .help{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.65;color:#3a4352}
   .help b{color:var(--ink)}
   @media (max-width:480px){ .vids{grid-template-columns:1fr} }
+  .sync{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);max-width:92vw;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--muted);box-shadow:0 2px 8px rgba(0,0,0,.12);white-space:nowrap;pointer-events:none}
+  .sync.ok{color:#13703d;border-color:var(--green)}
+  .sync.wait{color:#1d4f9c;border-color:var(--blue)}
+  .sync[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -83,6 +87,8 @@
     <b>영상:</b> EBS 중학 앱으로 보면 이어보기가 편합니다.
   </div>
 </div>
+
+<div class="sync" id="sync" role="status" hidden></div>
 
 <script>
 (function(){
@@ -183,21 +189,50 @@
   }
   // 시트로 보내기: 상욱이 기록 시트와 같은 웹 앱. kid:"grammar" 분기가 든 코드가 배포됨 (2027-01-02).
   var SHEET_URL = "https://script.google.com/macros/s/AKfycbzFUM1grOWoJB9li7mCwqjTkGrUyIe9uxd03ZexPk4FCBp532-RKuMTHUuUSnTt2JOz2Q/exec";
-  var SYNC_ON = true, syncTimer = null;
-  function syncSheet(){
-    if(!SYNC_ON || !SHEET_URL) return;
-    clearTimeout(syncTimer);
-    syncTimer=setTimeout(function(){
-      var rows=[];
-      for(var i=0;i<S.length;i++){
-        var vol=S[i][0], d1=S[i][1], day=done[i+1];
-        for(var j=0;j<2;j++){
-          var dn=d1+j, k=(vol+1)+"-"+(dn<10?"0":"")+dn, sc=score[(vol+1)+"-"+dn];
-          rows.push({k:k, d:typeof day==="string"?day:"", s:sc==null?null:sc});
-        }
+  // 못 보낸 기록 표시: 시트가 "ok"라고 답할 때까지 이 기기에 남겨 두고, 다시 열거나 인터넷이 연결되면 보냄
+  var PEND_KEY="grammarPrev:unsent", pendMem=null, sending=false, syncTimer=null, hideTimer=null;
+  function getPend(){ try{return localStorage.getItem(PEND_KEY)||pendMem;}catch(e){return pendMem;} }
+  function setPend(v){ pendMem=v; try{ if(v) localStorage.setItem(PEND_KEY,v); else localStorage.removeItem(PEND_KEY); }catch(e){} }
+  function showSync(cls,text){
+    var el=document.getElementById("sync"); clearTimeout(hideTimer);
+    el.className="sync "+cls; el.textContent=text; el.hidden=false;
+    if(cls==="ok") hideTimer=setTimeout(function(){el.hidden=true;},4000);
+  }
+  function sendNow(){
+    var mark=getPend();
+    if(!mark || sending || !SHEET_URL) return;
+    sending=true; showSync("","보내는 중…");
+    var ctl=window.AbortController?new AbortController():null;
+    var limit=setTimeout(function(){ if(ctl) ctl.abort(); },30000);
+    fetch(SHEET_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload()),signal:ctl?ctl.signal:undefined})
+      .then(function(r){ return r.text().then(function(t){ return r.ok && t.trim()==="ok"; }); })
+      .catch(function(){ return false; })
+      .then(function(ok){
+        clearTimeout(limit); sending=false;
+        if(!ok){ showSync("wait","아직 못 보냄 · 나중에 다시 보내요"); return; }
+        if(getPend()===mark){ setPend(null); showSync("ok","저장됨"); }
+        else sendNow(); // 보내는 사이에 또 눌렀으면 새 내용으로 한 번 더
+      });
+  }
+  window.addEventListener("online",sendNow);
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden) sendNow(); });
+  window.addEventListener("pageshow",sendNow);
+  function payload(){
+    var rows=[];
+    for(var i=0;i<S.length;i++){
+      var vol=S[i][0], d1=S[i][1], day=done[i+1];
+      for(var j=0;j<2;j++){
+        var dn=d1+j, k=(vol+1)+"-"+(dn<10?"0":"")+dn, sc=score[(vol+1)+"-"+dn];
+        rows.push({k:k, d:typeof day==="string"?day:"", s:sc==null?null:sc});
       }
-      try{ fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({kid:"grammar",rows:rows})}); }catch(e){}
-    },1500);
+    }
+    return {kid:"grammar",rows:rows};
+  }
+  function syncSheet(){
+    if(!SHEET_URL) return;
+    setPend(Date.now()+"-"+Math.random());
+    clearTimeout(syncTimer);
+    syncTimer=setTimeout(sendNow,1500);
   }
   document.getElementById("exp").onclick=function(){
     var rows=[["학습일","권","DAY","주제","예습 영상","영상 본 날짜","맞은 개수(6문제 중)","보충"]];

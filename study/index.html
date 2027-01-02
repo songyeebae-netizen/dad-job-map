@@ -135,6 +135,10 @@
     th.dh{font-size:13px}
     td.restc{font-size:10.5px}
   }
+  .sync{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);max-width:92vw;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--muted);box-shadow:0 2px 8px rgba(0,0,0,.12);white-space:nowrap;pointer-events:none}
+  .sync.ok{color:#13703d;border-color:var(--green)}
+  .sync.wait{color:#1d4f9c;border-color:var(--blue)}
+  .sync[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -189,13 +193,15 @@
   <h2>엄마가 보는 안내</h2>
   <div class="help">
     <b>홈 화면에 넣기:</b> 크롬에서 이 페이지를 열고 오른쪽 위 ⋮ → <b>홈 화면에 추가</b>를 누르면 앱처럼 한 번에 열립니다.<br>
-    <b>체크 기록:</b> 체크하면 엄마의 Google 기록 시트에도 날짜별로 자동으로 모입니다(방학 기간만). 페이지를 열어 보기만 해서는 시트가 바뀌지 않습니다. 체크는 아이가 쓰는 기기 한 대에서만 해 주세요. 다른 기기에서 누르면 그 기기 기록으로 시트가 덮일 수 있습니다.<br>
+    <b>체크 기록:</b> 체크하면 엄마의 Google 기록 시트에도 날짜별로 자동으로 모입니다(방학 기간만). 인터넷이 끊겨 못 보낸 기록은 다음에 페이지를 열 때 자동으로 보냅니다. 못 보낸 기록이 없으면 페이지를 열어 보기만 해서는 시트가 바뀌지 않습니다. 체크는 아이가 쓰는 기기 한 대에서만 해 주세요. 다른 기기에서 누르면 그 기기 기록으로 시트가 덮일 수 있습니다.<br>
     <b>체험 주간(1월 11일~29일):</b> 유료 체험을 시작했다면, 그 주에는 수학·탐구 칸 대신 체험 앱의 그날 시간표를 합니다.<br>
     <b>쉬는 날:</b> 토·일요일, 설 연휴(2월 8일·9일)는 쉬는 날로 표시됩니다. 학교 숙제인 책 읽기와 몸 움직이기는 쉬는 날에도 체크할 수 있습니다.<br>
     <b>학교 일정:</b> 도서실 개방 1월 4일~2월 26일, 방과후 프로그램 1월 11일~2월 5일, 실력다짐교실 1월 4일~8일(신청한 학생만).<br>
     <b>개학 준비:</b> 3월 1일(월) 국기 달기, 3월 2일(화) 8시 40분까지 4학년 교실로 갑니다(급식 있음, 12시 40분 하교). 마지막 주에는 위 알림 칸에 함께 나옵니다.
   </div>
 </div>
+
+<div class="sync" id="sync" role="status" hidden></div>
 
 <script>
 (function(){
@@ -409,21 +415,50 @@
 
   // 엄마 시트로 보내기 (주소를 넣으면 켜짐)
   var SHEET_URL = "https://script.google.com/macros/s/AKfycbzFUM1grOWoJB9li7mCwqjTkGrUyIe9uxd03ZexPk4FCBp532-RKuMTHUuUSnTt2JOz2Q/exec";
-  var syncTimer=null;
+  // 못 보낸 기록 표시: 시트가 "ok"라고 답할 때까지 이 기기에 남겨 두고, 다시 열거나 인터넷이 연결되면 보냄
+  var PEND_KEY="winter:unsent", pendMem=null, sending=false, syncTimer=null, hideTimer=null;
+  function getPend(){ try{return localStorage.getItem(PEND_KEY)||pendMem;}catch(e){return pendMem;} }
+  function setPend(v){ pendMem=v; try{ if(v) localStorage.setItem(PEND_KEY,v); else localStorage.removeItem(PEND_KEY); }catch(e){} }
+  function showSync(cls,text){
+    var el=document.getElementById("sync"); clearTimeout(hideTimer);
+    el.className="sync "+cls; el.textContent=text; el.hidden=false;
+    if(cls==="ok") hideTimer=setTimeout(function(){el.hidden=true;},4000);
+  }
+  function sendNow(){
+    var mark=getPend();
+    if(!mark || sending || !SHEET_URL || now<START) return;
+    sending=true; showSync("","보내는 중…");
+    var ctl=window.AbortController?new AbortController():null;
+    var limit=setTimeout(function(){ if(ctl) ctl.abort(); },30000);
+    fetch(SHEET_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload()),signal:ctl?ctl.signal:undefined})
+      .then(function(r){ return r.text().then(function(t){ return r.ok && t.trim()==="ok"; }); })
+      .catch(function(){ return false; })
+      .then(function(ok){
+        clearTimeout(limit); sending=false;
+        if(!ok){ showSync("wait","아직 못 보냄 · 나중에 다시 보내요"); return; }
+        if(getPend()===mark){ setPend(null); showSync("ok","저장됨"); }
+        else sendNow(); // 보내는 사이에 또 눌렀으면 새 내용으로 한 번 더
+      });
+  }
+  window.addEventListener("online",sendNow);
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden) sendNow(); });
+  window.addEventListener("pageshow",sendNow);
+  function payload(){
+    var days=[], last = now<END?now:END;
+    for(var x=new Date(START); x<=last; x.setDate(x.getDate()+1)){
+      var st=load(key(x)), it=dayItems(x), o={d:key(x)};
+      ["en","ma","ex","rd","dy","pe"].forEach(function(k){ o[k]= it.indexOf(k)<0 ? "-" : (st[k]?"O":"X"); });
+      o.todo=it.length; o.done=it.filter(function(k){return st[k];}).length;
+      days.push(o);
+    }
+    var ch=(load("choices").done||[]).map(function(c){return c.replace(/^\S+\s/,"");});
+    return {days:days,choices:ch};
+  }
   function syncSheet(){
     if(!SHEET_URL || !touched || now<START) return;
+    setPend(Date.now()+"-"+Math.random());
     clearTimeout(syncTimer);
-    syncTimer=setTimeout(function(){
-      var days=[], last = now<END?now:END;
-      for(var x=new Date(START); x<=last; x.setDate(x.getDate()+1)){
-        var st=load(key(x)), it=dayItems(x), o={d:key(x)};
-        ["en","ma","ex","rd","dy","pe"].forEach(function(k){ o[k]= it.indexOf(k)<0 ? "-" : (st[k]?"O":"X"); });
-        o.todo=it.length; o.done=it.filter(function(k){return st[k];}).length;
-        days.push(o);
-      }
-      var ch=(load("choices").done||[]).map(function(c){return c.replace(/^\S+\s/,"");});
-      try{ fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({days:days,choices:ch})}); }catch(e){}
-    },1500);
+    syncTimer=setTimeout(sendNow,1500);
   }
   drawTable(); render(); renderChoice();
 

@@ -170,7 +170,7 @@
   <h2>엄마가 보는 안내</h2>
   <div class="help">
     <b>홈 화면에 넣기:</b> 크롬에서 이 페이지를 열고 오른쪽 위 ⋮ → <b>홈 화면에 추가</b>를 누르면 앱처럼 한 번에 열립니다.<br>
-    <b>체크 기록:</b> 체크하면 엄마의 Google 기록 시트에도 날짜별로 자동으로 모입니다(방학 기간만). 아이가 쓰는 기기 한 대에서만 체크해 주세요. 다른 기기에서 체크하면 그 기기 기록으로 시트가 덮일 수 있습니다.<br>
+    <b>체크 기록:</b> 체크하면 엄마의 Google 기록 시트에도 날짜별로 자동으로 모입니다(방학 기간만). 페이지를 열어 보기만 해서는 시트가 바뀌지 않습니다. 체크는 아이가 쓰는 기기 한 대에서만 해 주세요. 다른 기기에서 누르면 그 기기 기록으로 시트가 덮일 수 있습니다.<br>
     <b>체험 주간(1월 11일~29일):</b> 유료 체험을 시작했다면, 그 주에는 수학·탐구 칸 대신 체험 앱의 그날 시간표를 합니다.<br>
     <b>쉬는 날:</b> 토·일요일, 설 연휴(2월 8일·9일)는 쉬는 날로 표시됩니다. 학교 숙제인 책 읽기와 몸 움직이기는 쉬는 날에도 체크할 수 있습니다.<br>
     <b>학교 일정:</b> 도서실 개방 1월 4일~2월 26일, 방과후 프로그램 1월 11일~2월 5일, 실력다짐교실 1월 4일~8일(신청한 학생만).<br>
@@ -208,7 +208,8 @@
     return n;
   }
   function load(k){try{return JSON.parse(localStorage.getItem("winter:"+k))||{};}catch(e){return {};}}
-  function save(k,v){try{localStorage.setItem("winter:"+k,JSON.stringify(v));}catch(e){}}
+  var touched = false; /* 이 기기에서 실제로 누른 뒤에만 시트로 보냄 */
+  function save(k,v){touched=true; try{localStorage.setItem("winter:"+k,JSON.stringify(v));}catch(e){}}
 
   var qd=(location.search.match(/[?&]d=(\d{4})-(\d{2})-(\d{2})/)||[]);
   var now = qd.length ? new Date(+qd[1],+qd[2]-1,+qd[3]) : midnight(new Date()), wd = now.getDay(), tk = key(now);
@@ -391,7 +392,7 @@
   var SHEET_URL = "https://script.google.com/macros/s/AKfycbzFUM1grOWoJB9li7mCwqjTkGrUyIe9uxd03ZexPk4FCBp532-RKuMTHUuUSnTt2JOz2Q/exec";
   var syncTimer=null;
   function syncSheet(){
-    if(!SHEET_URL || now<START) return;
+    if(!SHEET_URL || !touched || now<START) return;
     clearTimeout(syncTimer);
     syncTimer=setTimeout(function(){
       var days=[], last = now<END?now:END;

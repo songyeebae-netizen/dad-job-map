@@ -11,6 +11,7 @@
     --blue:#2f6fd6; --blue-soft:#e8f0fd;
     --green:#1f9d57; --green-soft:#e6f6ec;
     --purple:#7b4fd1; --purple-soft:#f0eafc;
+    --teal:#0e8a8a; --teal-soft:#e3f5f4;
     --ink:#1f2633; --muted:#6b7483; --line:#dde2ea; --bg:#f6f8fb;
   }
   *{box-sizing:border-box}
@@ -25,7 +26,7 @@
   table{width:100%;border-collapse:separate;border-spacing:6px;table-layout:fixed}
   th{font-size:14px;padding:6px 2px;border-radius:10px;color:#fff}
   th.day{background:none;color:var(--muted);width:44px}
-  th.en{background:var(--blue)} th.ma{background:var(--green)} th.ex{background:var(--purple)}
+  th.en{background:var(--blue)} th.ma{background:var(--green)} th.ex{background:var(--purple)} th.hw{background:var(--teal)}
   td.dayname{text-align:center;font-weight:800;font-size:18px;color:var(--muted)}
   tr.is-today td.dayname{color:var(--blue)}
   tr.is-today td.dayname::after{content:"오늘";display:block;font-size:11px;font-weight:700;background:var(--blue);color:#fff;border-radius:8px;padding:1px 0;margin-top:2px}
@@ -37,6 +38,17 @@
   tr.is-today .cell{border-color:currentColor;box-shadow:0 2px 0 rgba(0,0,0,.08)}
   tr.is-today .en .cell{color:#1d4f9c} tr.is-today .ma .cell{color:#13703d} tr.is-today .ex .cell{color:#5a34a8}
   .cell:active{transform:scale(.97)}
+  td.hw{vertical-align:middle}
+  .hwbox{display:flex;flex-direction:column;gap:4px;min-height:78px;justify-content:center;padding:6px 4px;border-radius:14px;border:2px solid var(--line);background:var(--teal-soft)}
+  .mini{display:flex;align-items:center;gap:4px;width:100%;border:0;background:transparent;font:inherit;font-size:13px;font-weight:700;color:var(--ink);padding:3px 2px;border-radius:8px;text-align:left;cursor:pointer;line-height:1.2}
+  .mini .b{font-size:15px;flex:none}
+  .mini[disabled]{cursor:default}
+  .mini.done{color:#0b6b6b}
+  tr:not(.is-today) .hwbox{opacity:.55}
+  tr.is-today .hwbox{border-color:var(--teal);box-shadow:0 2px 0 rgba(0,0,0,.08)}
+  tr.is-today .mini{background:#fff}
+  td.rest{text-align:center;font-size:14px;font-weight:700;color:var(--muted);background:#fff;border:2px dashed var(--line);border-radius:14px}
+  tr.rest-row td.dayname{font-size:13px;line-height:1.2}
   h2{font-size:19px;margin:22px 0 8px}
   .checks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .chk{border:3px solid var(--line);background:#fff;border-radius:16px;padding:14px 6px;font:inherit;font-size:16px;font-weight:800;cursor:pointer;color:var(--ink)}
@@ -58,6 +70,8 @@
   .pickline button{border:2px solid var(--purple);background:#fff;color:#5a34a8;border-radius:12px;padding:6px 12px;font:inherit;font-weight:800;cursor:pointer;margin-left:6px}
   .legend{font-size:13px;color:var(--muted);margin:8px 2px 0;line-height:1.6}
   @media (max-width:420px){
+    .mini{font-size:11.5px;gap:2px}
+    .mini .b{font-size:13px}
     table{border-spacing:4px}
     th{font-size:12px}
     .cell{min-height:70px;font-size:12.5px;padding:6px 2px}
@@ -76,7 +90,7 @@
     </div>
     <div class="streak" id="streak">⭐ 연속 0일</div>
   </header>
-  <p class="sub"><b>오전</b>에는 오늘 줄을 왼쪽부터 차례대로 눌러요(영어 → 수학 → 탐구, 사이에 5분 쉬기). <b>오후나 저녁</b>에는 아래 <b>학교 숙제</b>를 해요.</p>
+  <p class="sub"><b>오전</b>에는 오늘 줄을 왼쪽부터 차례대로 눌러요(영어 → 수학 → 탐구, 사이에 5분 쉬기). <b>오후나 저녁</b>에는 맨 오른쪽 <b>학교 숙제</b> 칸을 해요.</p>
 
   <div class="notice" id="notice"></div>
 
@@ -85,15 +99,13 @@
       <th class="day"></th>
       <th class="en">영어 15분</th>
       <th class="ma">수학 놀이 15분</th>
-      <th class="ex">탐구·읽기 15분</th>
+      <th class="ex">탐구 15분</th>
+      <th class="hw">학교 숙제<br><small>오후·저녁</small></th>
     </tr></thead>
     <tbody id="tbody"></tbody>
   </table>
-  <p class="legend">🔑 EBS 로그인이 되어 있어야 끝까지 볼 수 있어요. 안 되면 엄마에게 말해요. · 📄 종이로 하는 것 · 🔄 엔트리와 스도쿠는 휴대폰을 옆으로 눕히면 더 잘 보여요.</p>
+  <p class="legend">🔑 EBS 로그인이 되어 있어야 끝까지 볼 수 있어요. 안 되면 엄마에게 말해요. · 📄 종이로 하는 것 · 🔄 엔트리와 스도쿠는 휴대폰을 옆으로 눕히면 더 잘 보여요.<br>🏫 학교 숙제는 오늘 줄 맨 오른쪽 칸을 눌러 체크해요. 📖 책은 쉬는 날에도 20분, ✏️ 일기는 월·수·금에 5줄 넘게(나의 하루나 쓰고 싶은 주제), 🏃 몸 움직이기는 줄넘기 등 10분이에요.</p>
 
-  <h2>🏫 학교 숙제 (오후·저녁)</h2>
-  <div class="hw" id="hw"></div>
-  <p class="legend">📖 책 읽기는 주말에도 20분씩 해요. ✏️ 일기는 월·수·금에 5줄 넘게, 나의 하루나 쓰고 싶은 주제로 써요.</p>
 
   <h2 id="choice">🎨 이번 주 선택 과제 고르기</h2>
   <div class="chips" id="chips"></div>
@@ -183,6 +195,8 @@
 
   // 표 그리기
   var tb = document.getElementById("tbody");
+  function drawTable(){
+  tb.innerHTML="";
   for(var d=1; d<=5; d++){
     var tr=document.createElement("tr"); if(study && d===wd) tr.className="is-today";
     var th=document.createElement("td"); th.className="dayname"; th.textContent=DAYS[d]; tr.appendChild(th);
@@ -197,7 +211,16 @@
       el.innerHTML='<span class="ic">'+it.ic+'</span><span>'+it.t+'</span><span class="tag">'+tag+'</span>';
       td.appendChild(el); tr.appendChild(td);
     });
+    tr.appendChild(hwCell(study && d===wd, true, d));
     tb.appendChild(tr);
+  }
+  // 쉬는 날 줄 (토·일·설 연휴): 학교 숙제만
+  var restToday = inVac && !study;
+  var rr=document.createElement("tr"); rr.className="rest-row"+(restToday?" is-today":"");
+  var rn=document.createElement("td"); rn.className="dayname"; rn.innerHTML="쉬는<br>날"; rr.appendChild(rn);
+  var rc=document.createElement("td"); rc.colSpan=3; rc.className="rest"; rc.textContent="😴 토·일요일과 설 연휴에는 학교 숙제만 해요"; rr.appendChild(rc);
+  rr.appendChild(hwCell(restToday, false, 0));
+  tb.appendChild(rr);
   }
 
   // 체크
@@ -228,17 +251,22 @@
   render();
   // 학교 숙제
   var inVac = now>=START && now<=END;
-  var HW = [{k:"rd",ic:"📖",t:"책 읽기",sm:"20분"},{k:"dy",ic:"✏️",t:"일기",sm:"5줄 넘게",mwf:1},{k:"pe",ic:"🏃",t:"몸 움직이기",sm:"줄넘기 등 10분"}];
-  function renderHw(){
-    var box=document.getElementById("hw"); box.innerHTML="";
-    HW.forEach(function(h){
-      var on = inVac && (!h.mwf || (study && (wd===1||wd===3||wd===5)));
-      var b=document.createElement("button"); b.type="button"; b.className="chk"+(state[h.k]?" done":"");
-      b.innerHTML='<span class="box">'+(state[h.k]?"✅":h.ic)+'</span>'+h.t+'<span class="sm">'+(on?h.sm:(h.mwf?"월·수·금만":"방학 동안"))+'</span>';
-      b.disabled=!on; if(!on) b.style.opacity=.45;
-      b.onclick=function(){state[h.k]=!state[h.k]; save(tk,state); renderHw();};
+  var HW = [{k:"rd",ic:"📖",t:"책 20분"},{k:"dy",ic:"✏️",t:"일기 5줄"},{k:"pe",ic:"🏃",t:"몸 움직이기"}];
+  function hwCell(forToday, isWeekday, dayNum){
+    var td=document.createElement("td"); td.className="hw";
+    var box=document.createElement("div"); box.className="hwbox";
+    var items=[HW[0]]; if(isWeekday && (dayNum===1||dayNum===3||dayNum===5)) items.push(HW[1]); items.push(HW[2]);
+    items.forEach(function(h){
+      var b=document.createElement("button"); b.type="button";
+      var on = forToday && inVac;
+      var done = on && state[h.k];
+      b.className="mini"+(done?" done":"");
+      b.innerHTML='<span class="b">'+(on?(done?"✅":"⬜"):h.ic)+'</span><span>'+h.t+'</span>';
+      if(on){ b.onclick=function(){state[h.k]=!state[h.k]; save(tk,state); drawTable();}; }
+      else { b.disabled=true; }
       box.appendChild(b);
     });
+    td.appendChild(box); return td;
   }
   // 선택 과제 (주마다 하나)
   var CHOICES=["⛄ 눈사람 만들기","💌 가족에게 사랑해요·감사해요 말하기","🎵 좋아하는 노래 듣기","🌟 새로운 취미 1가지 만들기","🌱 식물 키우기","🎹 악기 배우기","🖍️ 그림 그리기","🪢 줄넘기 하기"];
@@ -262,7 +290,7 @@
     btn.onclick=function(){ var s2=load("choices"); var d2=s2.done||[]; var i=d2.indexOf(pick); if(i>=0) d2.splice(i,1); else d2.push(pick); s2.done=d2; save("choices",s2); renderChoice(); };
     pl.appendChild(btn);
   }
-  renderHw(); renderChoice();
+  drawTable(); renderChoice();
 })();
 </script>
 </body>

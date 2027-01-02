@@ -198,7 +198,6 @@
 </div>
 
 <script>
-/*TESTZOOM*/(function(){var m=/[?&]z=([0-9.]+)/.exec(location.search);if(m)document.documentElement.style.zoom=m[1];})();
 (function(){
   var START = new Date(2027,0,4), END = new Date(2027,1,26);
   var HOLIDAYS = ["2027-02-08","2027-02-09"];
@@ -254,7 +253,7 @@
   // 표 그리기 (가로: 요일, 세로: 과목)
   var tb = document.getElementById("tbody"), thr = document.getElementById("thead");
   var ROWS=[{cls:"en",name:"영어<br>15분"},{cls:"ma",name:"수학<br>놀이"},{cls:"ex",name:"탐구<br>15분"},
-            {cls:"hwr",k:"rd",name:"📖 책<br>20분"},{cls:"hwr",k:"dy",name:"✏️ 일기<br>5줄"},{cls:"hwr",k:"pe",name:"🏃 운동<br>10분"}];
+            {cls:"hwr",k:"rd",name:"책<br>20분"},{cls:"hwr",k:"dy",name:"일기<br>5줄"},{cls:"hwr",k:"pe",name:"운동<br>10분"}];
   function drawTable(){
     var tcol = study ? wd : (inVac ? 6 : -1);
     thr.innerHTML='<th class="day"></th>';

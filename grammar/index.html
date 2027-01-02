@@ -41,6 +41,14 @@
   .lec{font-size:13px}
   .lec b{color:var(--blue)} a.v.two .lec b{color:var(--purple)}
   .tip{font-size:12px;color:var(--muted);margin-top:3px}
+  .score{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:8px;font-size:13px;color:var(--muted)}
+  .score label{display:flex;align-items:center;gap:4px}
+  .score select{font:inherit;font-size:15px;padding:3px 4px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+  .score .low{color:#c0392b;font-weight:700}
+  .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .stat b{display:block;font-size:22px;color:var(--ink)} .stat span{font-size:13px;color:var(--muted)}
+  .exp{width:100%;border:2px solid var(--blue);background:var(--blue-soft);color:#1d4f9c;border-radius:14px;padding:12px;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
   .help{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.65;color:#3a4352}
   .help b{color:var(--ink)}
   @media (max-width:480px){ .vids{grid-template-columns:1fr} }
@@ -61,13 +69,18 @@
 
   <div id="list"></div>
 
+  <h2>📊 나의 학습 내역</h2>
+  <div class="stats" id="stats"></div>
+  <button type="button" class="exp" id="exp">📥 엑셀로 내려받기 (엄마용)</button>
+
   <h2>엄마가 보는 안내</h2>
   <div class="help">
     <b>쓰는 강좌:</b> EBS 중학 <b>[중1] 포텐 영문법(2022개정)</b> 52강, <b>[중2] 포텐 영문법(2022개정)</b> 50강. 둘 다 한 강 10분 안팎의 무료 강의입니다.<br>
     <b>순서:</b> 1탄을 하루 2 DAY씩 12일 동안 하고, 끝나면 2탄을 하루 2 DAY씩 12일 동안 합니다.<br>
     <b>"복습"</b> 표시: 딱 맞는 새 강의가 없어 앞에서 본 강의를 한 번 더 보는 날입니다.<br>
     <b>홈 화면에 넣기:</b> 크롬에서 이 페이지를 열고 ⋮ → <b>홈 화면에 추가</b>.<br>
-    <b>체크 기록:</b> 이 기기에만 저장됩니다. EBS 중학 앱으로 보면 이어보기가 편합니다.
+    <b>기록:</b> "다 봤어요"를 누른 날짜와 DAY별 맞은 개수(학습지 기본 쪽 6문제 중)가 이 기기에만 저장됩니다. 상민이가 쓰는 기기에서 <b>엑셀로 내려받기</b>를 누르면 DAY마다 한 줄씩 정리된 파일(grammar-record.csv)이 받아지고, 엑셀에서 바로 열립니다. 맞은 개수가 4개 이하인 DAY는 "보충"으로 표시됩니다.<br>
+    <b>영상:</b> EBS 중학 앱으로 보면 이어보기가 편합니다.
   </div>
 </div>
 
@@ -112,6 +125,22 @@
   function load(){try{return JSON.parse(localStorage.getItem(KEY))||{};}catch(e){return {};}}
   function save(x){try{localStorage.setItem(KEY,JSON.stringify(x));}catch(e){}}
   var done = load();
+  var KEY2 = "grammarPrev:score";
+  function loadS(){try{return JSON.parse(localStorage.getItem(KEY2))||{};}catch(e){return {};}}
+  function saveS(x){try{localStorage.setItem(KEY2,JSON.stringify(x));}catch(e){}}
+  var score = loadS();
+  function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+  function sel(vol,dn){
+    var k=(vol+1)+"-"+dn, lab=document.createElement("label"), se=document.createElement("select");
+    lab.appendChild(document.createTextNode("DAY "+(dn<10?"0":"")+dn+" 맞은 개수"));
+    var o=document.createElement("option"); o.value=""; o.textContent="–"; se.appendChild(o);
+    for(var j=0;j<=6;j++){o=document.createElement("option");o.value=j;o.textContent=j+"/6";se.appendChild(o);}
+    if(score[k]!=null) se.value=String(score[k]);
+    se.onchange=function(){ if(se.value==="") delete score[k]; else score[k]=+se.value; saveS(score); render(); };
+    lab.appendChild(se);
+    if(score[k]!=null && score[k]<=4){var w=document.createElement("span");w.className="low";w.textContent="보충";lab.appendChild(w);}
+    return lab;
+  }
 
   function card(v,dayNo,cls){
     var c=C[v[1]], memo=v[4]||"";
@@ -135,16 +164,37 @@
       var t=document.createElement("span"); t.className="dnum"; t.textContent=n+"일째 · "+(S[i][0]?"2탄":"1탄")+" DAY "+d1+"~"+(d1+1);
       var b=document.createElement("button"); b.type="button"; b.className="chk";
       b.textContent=done[n]?"✅ 다 봤어요":"⬜ 다 봤어요";
-      b.onclick=(function(k){return function(){ if(done[k]) delete done[k]; else done[k]=1; save(done); render(); };})(n);
+      b.onclick=(function(k){return function(){ if(done[k]) delete done[k]; else done[k]=today(); save(done); render(); };})(n);
       head.appendChild(t); head.appendChild(b); box.appendChild(head);
       var g=document.createElement("div"); g.className="vids";
       g.appendChild(card(D[d1-1][vol.col],d1,vol.cls));
       g.appendChild(card(D[d1][vol.col],d1+1,vol.cls));
-      box.appendChild(g); list.appendChild(box);
+      box.appendChild(g);
+      var sc=document.createElement("div"); sc.className="score";
+      sc.appendChild(sel(S[i][0],d1)); sc.appendChild(sel(S[i][0],d1+1));
+      box.appendChild(sc); list.appendChild(box);
     }
     document.getElementById("prog").textContent = cnt===S.length ? "🎉 24일 예습 모두 끝! 정말 잘했어요." : "⭐ 예습 "+cnt+" / 24일" + (next>=0?" · 오늘은 "+(next+1)+"일째 차례":"");
     document.getElementById("barfill").style.width=(cnt/S.length*100)+"%";
+    var ks=Object.keys(score), sum=0, low=0;
+    ks.forEach(function(k){sum+=score[k]; if(score[k]<=4) low++;});
+    var st=[[cnt+" / 24일","예습 영상 본 날"],[ks.length+" / 48","맞은 개수 적은 DAY"],[ks.length?(sum/ks.length).toFixed(1)+" / 6":"–","평균 맞은 개수"],[low+"개","보충 쪽 푼 DAY (4개 이하)"]];
+    document.getElementById("stats").innerHTML=st.map(function(x){return '<div class="stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join("");
   }
+  document.getElementById("exp").onclick=function(){
+    var rows=[["학습일","권","DAY","주제","예습 영상","영상 본 날짜","맞은 개수(6문제 중)","보충"]];
+    for(var i=0;i<S.length;i++){
+      var vol=S[i][0], d1=S[i][1], day=done[i+1];
+      for(var j=0;j<2;j++){
+        var dn=d1+j, v=D[dn-1][vol], k=(vol+1)+"-"+dn, sc=score[k];
+        rows.push([(i+1)+"일째",(vol+1)+"탄","DAY "+(dn<10?"0":"")+dn,v[0],C[v[1]].name+" "+v[2]+"강 "+v[3],
+          typeof day==="string"?day:(day?"완료":""), sc==null?"":sc, sc==null?"":(sc<=4?"보충":"")]);
+      }
+    }
+    var csv="\ufeff"+rows.map(function(r){return r.map(function(x){x=String(x);return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x;}).join(",");}).join("\r\n");
+    var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+    a.download="grammar-record.csv"; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+  };
   render();
 })();
 </script>

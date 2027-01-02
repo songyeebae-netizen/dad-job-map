@@ -181,9 +181,9 @@
     var st=[[cnt+" / 24일","예습 영상 본 날"],[ks.length+" / 48","맞은 개수 적은 DAY"],[ks.length?(sum/ks.length).toFixed(1)+" / 6":"–","평균 맞은 개수"],[low+"개","보충 쪽 푼 DAY (4개 이하)"]];
     document.getElementById("stats").innerHTML=st.map(function(x){return '<div class="stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join("");
   }
-  // 시트로 보내기: 상욱이 기록 시트와 같은 웹 앱. 새 코드(kid:"grammar" 분기)가 배포된 뒤에만 SYNC_ON을 true로 바꾼다.
+  // 시트로 보내기: 상욱이 기록 시트와 같은 웹 앱. kid:"grammar" 분기가 든 코드가 배포됨 (2027-01-02).
   var SHEET_URL = "https://script.google.com/macros/s/AKfycbzFUM1grOWoJB9li7mCwqjTkGrUyIe9uxd03ZexPk4FCBp532-RKuMTHUuUSnTt2JOz2Q/exec";
-  var SYNC_ON = false, syncTimer = null;
+  var SYNC_ON = true, syncTimer = null;
   function syncSheet(){
     if(!SYNC_ON || !SHEET_URL) return;
     clearTimeout(syncTimer);
